@@ -68,11 +68,11 @@ function XizmatlarPage() {
 }
 
 function CatalogHero() {
-  const { ref, shown } = useReveal<HTMLElement>(0.1);
-
+  // First screen: no useReveal here. The .ed-intro variants animate from the
+  // first paint in pure CSS, so the heading and lead text never wait on
+  // hydration (that wait was the 4.8 s LCP in the 2026-11-18 audit).
   return (
     <section
-      ref={ref}
       data-surface="offwhite"
       style={{
         background: "var(--ed-offwhite)",
@@ -82,8 +82,7 @@ function CatalogHero() {
     >
       <div className="ed-shell">
         <p
-          className="ed-label ed-rise"
-          data-shown={shown}
+          className="ed-label ed-rise ed-intro"
           style={{ margin: 0, color: "var(--ed-red)" }}
         >
           Xizmatlar katalogi · 2026
@@ -96,16 +95,12 @@ function CatalogHero() {
             margin: "0.75rem 0 0",
           }}
         >
-          <span className="ed-clip" data-shown={shown}>
+          <span className="ed-clip ed-intro">
             <span>Har bir xizmat,</span>
           </span>
-          <span
-            className="ed-clip"
-            data-shown={shown}
-            style={{ transitionDelay: "0.08s" }}
-          >
+          <span className="ed-clip ed-intro">
             <span
-              style={{ color: "var(--ed-red-tx)", transitionDelay: "0.08s" }}
+              style={{ color: "var(--ed-red-tx)", animationDelay: "0.08s" }}
             >
               aniq narx bilan.
             </span>
@@ -113,10 +108,9 @@ function CatalogHero() {
         </h1>
 
         <p
-          className="ed-rise"
-          data-shown={shown}
+          className="ed-rise ed-intro"
           style={{
-            transitionDelay: "0.2s",
+            animationDelay: "0.2s",
             marginTop: "clamp(1.5rem, 3vw, 2.25rem)",
             maxWidth: "38rem",
             fontSize: "clamp(1rem, 1.35vw, 1.15rem)",
