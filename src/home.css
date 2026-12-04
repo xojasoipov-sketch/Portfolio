@@ -793,7 +793,9 @@ html[data-telegram="true"] .hx-hero {
   }
   .hx-counter-of {
     font-size: 1.125rem;
-    color: var(--mute);
+    /* --ink2, not --mute: this "/ 04" is static text, not a not-yet-spoken
+       word, so it has to clear WCAG AA (mute is 1.85:1 on paper). */
+    color: var(--ink2);
   }
 }
 
@@ -1612,6 +1614,12 @@ html[data-telegram="true"] .hx-hero {
   white-space: nowrap;
   color: var(--line);
   user-select: none;
+}
+/* The ghost wordmark is pure decoration (WCAG 1.4.3 exempts it), so it is
+   drawn as generated content: same look, but no longer a text node that
+   contrast checkers and screen readers treat as content. */
+.hx-wordmark::before {
+  content: attr(data-text);
 }
 
 /* ---------- sound toggle (MusicToggle.tsx, mounted on every route) ---------- */

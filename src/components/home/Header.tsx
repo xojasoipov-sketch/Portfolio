@@ -105,7 +105,14 @@ export function Header() {
         data-dark={dark || undefined}
       >
         <div className="hx-shell hx-bar-row">
-          <a href="#top" className="hx-brand" aria-label="Bosh sahifa">
+          {/* The name starts with the visible text ("SX" on phones, "SX
+              SadiPrime Lab" from tablet up), so voice control can target what
+              users see (WCAG 2.5.3); "bosh sahifa" keeps the destination. */}
+          <a
+            href="#top"
+            className="hx-brand"
+            aria-label="SX SadiPrime Lab — bosh sahifa"
+          >
             <span className="hx-brand-mark">SX</span>
             <span className="hx-brand-name">SadiPrime Lab</span>
           </a>

@@ -266,6 +266,37 @@ body {
   transform: none;
 }
 
+/* First-screen variant of .ed-rise / .ed-clip. Content above the fold must be
+   readable on the very first paint, not after JS hydrates and flips
+   data-shown (that wait was a 4.8 s LCP on /xizmatlar). Same motion, but run
+   by a CSS keyframe that starts with the first frame; per-element delays go
+   in `animation-delay`. */
+@keyframes ed-rise-in {
+  from {
+    /* 0.01, not 0: Chrome never counts a node first painted at opacity 0 as
+       an LCP candidate, so the hero text would be ignored and LCP would fall
+       to whatever reveals after hydration. Visually identical to 0. */
+    opacity: 0.01;
+    transform: translateY(14px);
+  }
+}
+@keyframes ed-clip-in {
+  from {
+    transform: translateY(110%);
+  }
+}
+.ed-rise.ed-intro {
+  opacity: 1;
+  transform: none;
+  transition: none;
+  animation: ed-rise-in 0.5s var(--ed-ease) both;
+}
+.ed-clip.ed-intro > span {
+  transform: none;
+  transition: none;
+  animation: ed-clip-in 0.5s var(--ed-ease) both;
+}
+
 /* Text-clip reveal: each line masked, slides up from its own box */
 .ed-clip {
   display: block;
@@ -298,6 +329,7 @@ body {
     opacity: 1;
     transform: none;
     transition: none;
+    animation: none;
   }
   .ed-veil {
     opacity: 1;
