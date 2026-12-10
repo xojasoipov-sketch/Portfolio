@@ -116,12 +116,12 @@ export const CV_PROJECTS: CvProject[] = [
     // Not on the Chrome Web Store yet, so there is no address to print.
   },
   {
-    title: "JARVIS",
+    title: "PRIME OS",
     category: "AI operatsion tizim",
     summary:
-      "Kompyuterda ishlaydigan, ovoz bilan boshqariladigan shaxsiy AI: dasturlar va brauzerni boshqaradi, Telegram va Obsidian bilan ishlaydi. 12 ta agent; muhim amallardan oldin tasdiq so'raydi va har amalni jurnalga yozadi.",
-    tech: ["Python", "JavaScript", "Chrome Extension", "Telegram", "Obsidian"],
-    link: "myjarvis.uz",
+      "Kompyuterda ishlaydigan AI operatsion tizim: bitta buyruqni rejalaydi, 25+ agent bilan bajaradi va natijani tekshiradi. O'zbek, rus va ingliz tilida, ovoz bilan; muhim amallardan oldin tasdiq so'raydi va har amalni jurnalga yozadi.",
+    tech: ["Python", "JavaScript", "Claude / Gemini", "Chrome Extension", "Telegram"],
+    link: "primeos.uz",
   },
 ];
 
