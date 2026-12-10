@@ -1,7 +1,7 @@
 import sadiprimeShot from "@/assets/projects/sadiprime.webp";
 import dliShot from "@/assets/projects/dli.webp";
 import hisobimShot from "@/assets/projects/hisobim.webp";
-import jarvisShot from "@/assets/projects/jarvis.webp";
+import primeOsShot from "@/assets/projects/prime-os.webp";
 import sahnaStudioShot from "@/assets/projects/sahna-studio.webp";
 
 /**
@@ -110,16 +110,17 @@ export const PROJECTS: Project[] = [
     poster: true,
   },
   {
-    id: "jarvis",
+    id: "prime-os",
     index: "05",
-    title: "JARVIS",
+    title: "PRIME OS",
     category: "AI / Operatsion tizim",
     summary:
-      "Chatbot emas, shaxsiy AI operatsion tizimi: ovoz bilan boshqariladi, kompyuterda ishlaydi, o'zbek tilida.",
+      "Chatbot emas, AI operatsion tizim: bitta buyruq bilan rejalaydi, agentlar bilan bajaradi va natijani tekshiradi.",
     detail:
-      "Kompyuterda ishlaydigan, ovoz bilan boshqariladigan AI: gapirasiz, u tushunib ovoz bilan javob beradi, dasturlarni ekran orqali ochadi, brauzerda formalarni to'ldiradi va Telegram xabarlarini yuritadi. 12 ta agent (strateg, hisobchi, kotib, kontentchi, muhandis va boshqalar), Obsidian bilan ikkinchi miya, ertalabki brifing va 3D globusda jonli kuzatuv. Yuborish, o'chirish va to'lov kabi muhim amallardan oldin har safar tasdiq so'raydi, har amal jurnalga yoziladi. O'zbek, rus va ingliz tillarida; Windows, macOS va Linux'da.",
-    tech: ["Python", "JavaScript", "Chrome Extension", "Telegram", "Obsidian"],
-    site: "https://myjarvis.uz",
-    shot: jarvisShot,
+      "Kompyuterda ishlaydigan AI operatsion tizim: ovoz yoki matn bilan, o'zbek, rus va ingliz tilida buyruq berasiz. PRIME buyruqni tushunadi, reja tuzadi, kerakli AI model va agentlarni ishga soladi, keyin natijani dalil bilan tekshiradi. 25 dan ortiq tayyor agent (kotib, savdogar, hisobchi, kontentchi, tadqiqotchi), Telegram, brauzer va fayllar bilan ishlaydi, Obsidian qaydlarida ikkinchi miya. Yuborish, o'chirish va to'lovdan oldin har safar so'raydi, har amal jurnalga yoziladi. Windows, macOS va Linux'da.",
+    tech: ["Python", "JavaScript", "Claude / Gemini", "Chrome Extension", "Telegram", "Obsidian"],
+    site: "https://primeos.uz",
+    shot: primeOsShot,
+    poster: true,
   },
 ];
