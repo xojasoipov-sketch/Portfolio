@@ -128,6 +128,5 @@ export const PROJECTS: Project[] = [
     ],
     site: "https://primeos.uz",
     shot: primeOsShot,
-    poster: true,
   },
 ];
