@@ -118,7 +118,14 @@ export const PROJECTS: Project[] = [
       "Chatbot emas, AI operatsion tizim: bitta buyruq bilan rejalaydi, agentlar bilan bajaradi va natijani tekshiradi.",
     detail:
       "Kompyuterda ishlaydigan AI operatsion tizim: ovoz yoki matn bilan, o'zbek, rus va ingliz tilida buyruq berasiz. PRIME buyruqni tushunadi, reja tuzadi, kerakli AI model va agentlarni ishga soladi, keyin natijani dalil bilan tekshiradi. 25 dan ortiq tayyor agent (kotib, savdogar, hisobchi, kontentchi, tadqiqotchi), Telegram, brauzer va fayllar bilan ishlaydi, Obsidian qaydlarida ikkinchi miya. Yuborish, o'chirish va to'lovdan oldin har safar so'raydi, har amal jurnalga yoziladi. Windows, macOS va Linux'da.",
-    tech: ["Python", "JavaScript", "Claude / Gemini", "Chrome Extension", "Telegram", "Obsidian"],
+    tech: [
+      "Python",
+      "JavaScript",
+      "Claude / Gemini",
+      "Chrome Extension",
+      "Telegram",
+      "Obsidian",
+    ],
     site: "https://primeos.uz",
     shot: primeOsShot,
     poster: true,
