@@ -120,7 +120,13 @@ export const CV_PROJECTS: CvProject[] = [
     category: "AI operatsion tizim",
     summary:
       "Kompyuterda ishlaydigan AI operatsion tizim: bitta buyruqni rejalaydi, 25+ agent bilan bajaradi va natijani tekshiradi. O'zbek, rus va ingliz tilida, ovoz bilan; muhim amallardan oldin tasdiq so'raydi va har amalni jurnalga yozadi.",
-    tech: ["Python", "JavaScript", "Claude / Gemini", "Chrome Extension", "Telegram"],
+    tech: [
+      "Python",
+      "JavaScript",
+      "Claude / Gemini",
+      "Chrome Extension",
+      "Telegram",
+    ],
     link: "primeos.uz",
   },
 ];
