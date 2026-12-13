@@ -834,10 +834,17 @@ function DemoPage() {
   return (
     <div
       className="min-h-screen text-neutral-100 relative overflow-x-hidden"
-      style={{
-        backgroundColor: "#06070c",
-        fontFeatureSettings: '"cv11","ss01","tnum"',
-      }}
+      style={
+        {
+          backgroundColor: "#06070c",
+          fontFeatureSettings: '"cv11","ss01","tnum"',
+          // Secondary text on this near-black UI: Tailwind's neutral-500
+          // (#737373) is only ~4.0:1 here, below WCAG AA for 10-12px text.
+          // #8a8a8a clears 5:1 and stays a step dimmer than neutral-400, so
+          // the two-level gray hierarchy of the demo is kept.
+          "--color-neutral-500": "#8a8a8a",
+        } as CSSProperties
+      }
     >
       <div
         aria-hidden
@@ -1417,8 +1424,12 @@ function DemoPage() {
                                 paddingAngle={2}
                                 stroke="none"
                               >
-                                {donut.map((_, i) => (
-                                  <Cell key={i} fill={donutColors[i % 4]} />
+                                {donut.map((d, i) => (
+                                  <Cell
+                                    key={d.name}
+                                    fill={donutColors[i % 4]}
+                                    aria-label={`${d.name}: ${d.value}%`}
+                                  />
                                 ))}
                               </Pie>
                             </PieChart>
@@ -2319,7 +2330,8 @@ function DemoPage() {
         </div>
       </div>
 
-      <div
+      <aside
+        aria-label="Bog'lanish"
         className="fixed bottom-0 left-0 right-0 z-40 backdrop-blur-xl border-t border-white/[0.07]"
         style={{ backgroundColor: "rgba(6,7,12,0.90)" }}
       >
@@ -2336,7 +2348,7 @@ function DemoPage() {
             <ChevronRight size={14} />
           </button>
         </div>
-      </div>
+      </aside>
 
       {leadOpen && (
         <div

@@ -23,10 +23,16 @@ export function Footer() {
           <p className="ed-label" style={{ margin: 0 }}>
             Saidburxon Xojasoipov
           </p>
-          <p className="ed-label" style={{ margin: 0, opacity: 0.55 }}>
+          <p
+            className="ed-label"
+            style={{ margin: 0, color: "var(--ed-gray-tx)" }}
+          >
             sadiprime.lab
           </p>
-          <p className="ed-label" style={{ margin: 0, opacity: 0.55 }}>
+          <p
+            className="ed-label"
+            style={{ margin: 0, color: "var(--ed-gray-tx)" }}
+          >
             © 2026
           </p>
         </div>

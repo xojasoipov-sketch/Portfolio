@@ -404,7 +404,6 @@ export function Orbit() {
               }
               onFocus={() => bringToFront(i)}
               onClick={() => openCard(i)}
-              aria-label={`${nameOf(p)}: batafsil ochish`}
             >
               <span className="hx-orbit-face">
                 <span className="hx-orbit-index">{p.index}</span>

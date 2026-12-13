@@ -36,10 +36,9 @@ export function Footer() {
       <motion.p
         className="hx-wordmark"
         aria-hidden="true"
+        data-text="sadiprime.lab"
         style={reduce ? undefined : { y }}
-      >
-        sadiprime.lab
-      </motion.p>
+      />
     </footer>
   );
 }
