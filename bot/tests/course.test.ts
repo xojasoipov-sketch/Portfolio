@@ -112,6 +112,23 @@ describe("paid lessons", () => {
     expect(card.text).toContain("boshqa xarid");
   });
 
+  it("a receipt for a second course is not lost behind the first one", async () => {
+    tables.xbot_courses!.push({ id: "reels", title: "Reels kursi", tagline: "", published: true, price: "1" });
+    tables.xbot_course_lessons!.push({ course_id: "reels", slot: 1, title: "x", body: "x", is_free: false, video: null });
+    const pause = () => new Promise((r) => setTimeout(r, 2));
+    await tap(buyer, "crs:buy:bot");
+    await pause();
+    await tap(buyer, "crs:buy:reels");
+    await sendPhoto(buyer, "r1");
+    const told = (await sendPhoto(buyer, "r2")).log;
+    expect(told.filter((m) => m.to === ADMIN)).toEqual([]);
+    expect(told[0]!.text).toContain("Reels kursi");
+    expect(told[0]!.text).toContain("Bu rasm yuborilmadi");
+    await pause();
+    await tap(buyer, "crs:buy:bot");
+    expect((await sendPhoto(buyer, "r2")).log.find((m) => m.to === ADMIN)!.text).toContain("Bot kursi");
+  });
+
   it("a second photo never pays for an older, rejected course", async () => {
     tables.xbot_course_members = [
       { user_id: (buyer as any).id, course_id: "reels", telegram_user_id: 50, status: "rejected", attempt: 1, done: [], updated_at: "2020" },
@@ -187,6 +204,20 @@ it("tells full-course waiters only once the full course is on sale", async () =>
 it("keeps Telegram's own id after the first send of a video address", async () => {
   await tap(buyer, "crs:l:bot:1");
   expect(tables.xbot_course_lessons![0]!.video).toBe("TGFILE");
+});
+
+it("does not call a sent video failed when only its id could not be saved", async () => {
+  const { db } = await import("./fakeDb.js");
+  const real = db.from;
+  const from = vi.spyOn(db, "from").mockImplementation((name: string) => {
+    const q = real(name);
+    if (name === "xbot_course_lessons") q.update = () => { throw new Error("db"); };
+    return q;
+  });
+  const c = await tap(buyer, "crs:l:bot:1");
+  from.mockRestore();
+  expect(c.ctx.replyWithVideo).toHaveBeenCalledTimes(1);
+  expect(c.log.some((m) => m.text.includes("yuborilmadi"))).toBe(false);
 });
 
 it("the card prompt refuses anything but 16 digits", async () => {

@@ -181,7 +181,10 @@ async function showLesson(ctx: Context, user: UserRow, courseId: string, slot: n
       });
       // Telegram has the file now; its own id is instant next time.
       if (sent.video && lesson.video.startsWith("https://")) {
-        await cacheLessonVideo(courseId, slot, lesson.video, sent.video.file_id);
+        // The video is already with the reader: a failed cache write must not be told as a failed video.
+        await cacheLessonVideo(courseId, slot, lesson.video, sent.video.file_id).catch((err) =>
+          logger.warn({ err: errorText(err), courseId, slot }, "lesson video id not cached"),
+        );
       }
     } catch (err) {
       videoFailed = true;
@@ -265,7 +268,11 @@ export async function handleReceipt(ctx: Context, user: UserRow): Promise<void> 
     return;
   }
   if (member.status === "pending") {
-    await ctx.reply("Oldingi chekingiz tekshirilmoqda. Javob shu yerga keladi.");
+    // They may be paying for a second course: name the one being checked and say how to send the other receipt.
+    const title = (await getCourse(member.course_id))?.title ?? member.course_id;
+    await ctx.reply(
+      `«${title}» kursi uchun chekingiz tekshirilmoqda, javob shu yerga keladi. Bu rasm yuborilmadi. Boshqa kurs uchun to'lagan bo'lsangiz, o'sha kursni ochib sotib olish tugmasini bosing va chekni qayta yuboring.`,
+    );
     return;
   }
 
