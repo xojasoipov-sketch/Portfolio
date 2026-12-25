@@ -58,7 +58,27 @@ describe("client panel", () => {
   });
 });
 
+it("an emoji at the cut point does not spoil the buttons", async () => {
+  tables.xbot_leads = [lead("a", { ...ali, first_name: "a".repeat(13) + "🌟" }, { project_title: "a".repeat(27) + "🚀" + "a".repeat(10) + "🚀" })];
+  const seen: string[] = [];
+  for (const [who, data] of [[boss, "adm:l:NEW"], [ali, "cab:req"]] as const) {
+    const { ctx } = await tap(who, "cab:home");
+    ctx.callbackQuery.data = data;
+    ctx.editMessageText = async (_: string, o: any) => seen.push(...o.reply_markup.inline_keyboard.flat().map((b: any) => b.text));
+    await handleCallbackQuery(ctx, who);
+  }
+  expect(seen.some((s) => s.includes("🚀"))).toBe(true);
+  for (const s of seen) expect(s, s).not.toMatch(/\p{Surrogate}/u);
+});
+
 describe("student panel", () => {
+  it("promises news about a closed course only to those on the waiting list", async () => {
+    await tap(ali, "crs:l:bot:1");
+    tables.xbot_courses![0]!.published = false;
+    expect((await tap(ali, "cab:crs")).last!.text).not.toContain("xabar beramiz");
+    await tap(ali, "crs:wait:bot");
+    expect((await tap(ali, "cab:crs")).last!.text).toContain("xabar beramiz");
+  });
   it("lists a started course with the next open lesson", async () => {
     await tap(ali, "crs:l:bot:1");
     await tap(ali, "crs:d:bot:1");
@@ -95,6 +115,27 @@ describe("admin panel", () => {
   it("leaves closed requests out of the urgent list", async () => {
     tables.xbot_leads = [lead("a", ali, { priority: "URGENT", status: "REJECTED" }), lead("b", vali, { priority: "HIGH" })];
     expect((await tap(boss, "adm:l:HOT")).last!.data.filter((d) => d.startsWith("adm:ld:"))).toHaveLength(1);
+  });
+  it("finds an old open urgent request behind many closed ones", async () => {
+    tables.xbot_leads = [lead("a", ali, { priority: "URGENT", created_at: "2026-11-01T00:00:00Z" })];
+    for (let i = 0; i < 20; i++) tables.xbot_leads.push(lead("b", vali, { priority: "URGENT", status: "COMPLETED" }));
+    expect((await tap(boss, "adm:l:HOT")).last!.data.filter((d) => d.startsWith("adm:ld:"))).toHaveLength(1);
+  });
+  it("sends to everyone once, only after the tap on that very preview", async () => {
+    tables.xbot_users = [1, 5, 6].map((n) => ({ id: `u${n}`, telegram_user_id: n, is_blocked: false }));
+    const sent: unknown[] = [];
+    const { ctx } = await tap(boss, "adm:ch:all");
+    ctx.api = { sendMessage: async (...a: unknown[]) => sent.push(a) };
+    ctx.editMessageReplyMarkup = async () => {};
+    const press = (data: string, user = boss) => ((ctx.callbackQuery.data = data), handleCallbackQuery(ctx, user));
+    await processAdminSessionText(ctx, 1, tables.xbot_admin_sessions![0] as any, "Salom");
+    expect(sent).toEqual([]);
+    await press("adm:bc:go:9", ali);
+    await press("adm:bc:go:8");
+    expect(sent).toEqual([]);
+    await press("adm:bc:go:9");
+    await press("adm:bc:go:9");
+    expect(sent).toHaveLength(3);
   });
   it("counts people per lesson once, without the owner", async () => {
     for (const who of [ali, ali, vali, boss]) await tap(who, "crs:l:bot:1");

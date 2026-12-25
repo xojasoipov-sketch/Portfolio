@@ -5,7 +5,7 @@ import { listPendingReceipts } from "../../db/course.js";
 import { countLeadsByStatus, getLead, listLeads } from "../../db/leads.js";
 import type { LeadRow, LeadStatus } from "../../db/types.js";
 import { STATUS_LABEL, buildLeadNotificationText } from "../../notifications/admin.js";
-import { show } from "../../utils/show.js";
+import { cut, show } from "../../utils/show.js";
 import { adminLeadKeyboard } from "../keyboards.js";
 import { handleChannelCommand } from "./channel.js";
 
@@ -62,18 +62,18 @@ export async function showLeadList(ctx: Context, filter: string): Promise<void> 
   const status = STATUSES.find((s) => s === filter);
   const leads = status
     ? await listLeads({ status, limit: LIST_SIZE })
-    : [...(await listLeads({ priority: "URGENT" })), ...(await listLeads({ priority: "HIGH" }))]
+    : [...(await listLeads({ priority: "URGENT", limit: 1000 })), ...(await listLeads({ priority: "HIGH", limit: 1000 }))]
         .filter(isOpen)
         .slice(0, LIST_SIZE);
   const kb = new InlineKeyboard();
   for (const l of leads) {
-    const what = (l.project_title || l.project_type || l.description || "—").slice(0, 28);
-    kb.text(`${STATUS_ICON[l.status] ?? ""} ${what} · ${(l.first_name ?? "—").slice(0, 14)}`, `adm:ld:${l.id}`).row();
+    const what = cut(l.project_title || l.project_type || l.description || "—", 28);
+    kb.text(`${STATUS_ICON[l.status] ?? ""} ${what} · ${cut(l.first_name ?? "—", 14)}`, `adm:ld:${l.id}`).row();
   }
   const title = status ? `${STATUS_ICON[status]} ${STATUS_LABEL[status]}` : "🔥 Shoshilinchlar";
   const hint = leads.length === 0 ? "Bu yerda so'rov yo'q." : "Ochish uchun so'rovni tanlang.";
-  const cut = leads.length === LIST_SIZE ? ` Oxirgi ${LIST_SIZE} tasi ko'rsatilgan.` : "";
-  await show(ctx, `<b>${title}</b>\n\n${hint}${cut}`, kb.text("⬅️ Mijozlar", "adm:l"), true);
+  const more = leads.length === LIST_SIZE ? ` Oxirgi ${LIST_SIZE} tasi ko'rsatilgan.` : "";
+  await show(ctx, `<b>${title}</b>\n\n${hint}${more}`, kb.text("⬅️ Mijozlar", "adm:l"), true);
 }
 
 /** The same card as the notification, sent below so the list stays where it was. */

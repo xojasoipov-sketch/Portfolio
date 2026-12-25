@@ -14,7 +14,7 @@ import { getLead, listUserLeads } from "../../db/leads.js";
 import type { Language, LeadRow, UserRow } from "../../db/types.js";
 import { isAdmin } from "../../db/users.js";
 import { escapeTelegramHtml } from "../../security/validation.js";
-import { show } from "../../utils/show.js";
+import { cut, show } from "../../utils/show.js";
 import { type StringKey, t } from "../i18n.js";
 import { HELP_URL, startHire } from "./course.js";
 
@@ -37,7 +37,7 @@ const LEAD_STATUS: Record<string, StringKey> = {
 const leadStatus = (lang: Language, lead: LeadRow) => t(lang, LEAD_STATUS[lead.status] ?? "reqNew");
 
 const leadTitle = (lead: LeadRow) =>
-  (lead.project_title || lead.project_type || lead.description || "—").slice(0, 40);
+  cut(lead.project_title || lead.project_type || lead.description || "—", 40);
 
 /** dd.mm.yyyy in Tashkent (UTC+5 all year). */
 const day = (iso: string) =>
@@ -84,7 +84,7 @@ async function showRequest(ctx: Context, user: UserRow, id: string): Promise<voi
     `<b>${leadStatus(lang, lead)}</b>`,
     `📅 ${day(lead.created_at)}`,
   ];
-  if (lead.description) lines.push("", escapeTelegramHtml(lead.description.slice(0, 1500)));
+  if (lead.description) lines.push("", escapeTelegramHtml(cut(lead.description, 1500)));
   if (lead.budget) lines.push("", `💰 ${escapeTelegramHtml(lead.budget)}`);
   if (lead.deadline) lines.push(`⏱ ${escapeTelegramHtml(lead.deadline)}`);
   await show(
@@ -107,8 +107,10 @@ function studyNote(member: CourseMember, visible: boolean): string {
       return "⚠️ Chek tasdiqlanmadi, qayta yuboring";
     case "waitpaid":
       return "🔔 To'liq kurs ochilganda xabar beramiz";
-    default:
+    case "waitlist":
       return visible ? "🎁 Bepul darslar" : "🔔 Ochilganda xabar beramiz";
+    default: // not on the waiting list, so nobody will write to them
+      return visible ? "🎁 Bepul darslar" : "🔴 Kurs hozir yopiq";
   }
 }
 
