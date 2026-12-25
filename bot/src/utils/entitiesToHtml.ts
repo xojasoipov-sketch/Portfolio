@@ -1,5 +1,7 @@
-import type { MessageEntity } from "grammy/types";
+import type { Context } from "grammy";
 import { escapeTelegramHtml } from "../security/validation.js";
+
+type MessageEntity = NonNullable<NonNullable<Context["message"]>["entities"]>[number];
 
 const TAG: Partial<Record<MessageEntity["type"], string>> = {
   bold: "b",
