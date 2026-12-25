@@ -3,11 +3,9 @@ import { InlineKeyboard } from "npm:grammy@1.31.0";
 import { env } from "../../config.ts";
 import { getSiteReport, getWeeklyReport } from "../../db/analytics.ts";
 import { db } from "../../db/client.ts";
-import { listLeads } from "../../db/leads.ts";
 import { isAdmin } from "../../db/users.ts";
 import { escapeTelegramHtml } from "../../security/validation.ts";
-import { adminPanelKeyboard } from "../keyboards.ts";
-import { PRIORITY_LABEL, STATUS_LABEL } from "../../notifications/admin.ts";
+import { showAdminHome, showLeadsHome } from "../handlers/adminHome.ts";
 import { getAdminSession, setAdminSession, takeAdminSession } from "../../db/adminSessions.ts";
 import { logger } from "../../utils/logger.ts";
 import { sendToMany } from "../../utils/sendToMany.ts";
@@ -23,7 +21,7 @@ async function requireAdmin(ctx: Context): Promise<boolean> {
 
 export async function handleAdminPanel(ctx: Context) {
   if (!(await requireAdmin(ctx))) return;
-  await ctx.reply("⚙️ Admin panel", { reply_markup: adminPanelKeyboard() });
+  await showAdminHome(ctx, false);
   await syncCommands(ctx.api);
 }
 
@@ -102,6 +100,11 @@ export async function handleBroadcastCommand(ctx: Context) {
     await ctx.reply("Foydalanish: /broadcast Xabar matni");
     return;
   }
+  await previewBroadcast(ctx, text);
+}
+
+/** Shared by the command and the panel's button. The caller has checked isAdmin. */
+export async function previewBroadcast(ctx: Context, text: string): Promise<void> {
   const { count, error } = await db
     .from("xbot_users")
     .select("id", { count: "exact", head: true })
@@ -156,10 +159,5 @@ export async function handleBroadcastCallback(ctx: Context, send: boolean, id: s
 
 export async function handleAdminLeadsList(ctx: Context) {
   if (!(await requireAdmin(ctx))) return;
-  const leads = await listLeads({ limit: 10 });
-  if (leads.length === 0) return ctx.reply("So'rov yo'q.");
-  const text = leads
-    .map((l) => `• <b>${escapeTelegramHtml(l.project_type ?? "—")}</b> — ${escapeTelegramHtml(l.first_name ?? "—")} (${PRIORITY_LABEL[l.priority] ?? l.priority}, ${STATUS_LABEL[l.status] ?? l.status})`)
-    .join("\n");
-  await ctx.reply(text, { parse_mode: "HTML" });
+  await showLeadsHome(ctx, false);
 }

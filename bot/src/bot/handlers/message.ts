@@ -27,11 +27,12 @@ import { t } from "../i18n.js";
 import { env } from "../../config.js";
 import { isAdmin } from "../../db/users.js";
 import { clearAdminSession, getAdminSession } from "../../db/adminSessions.js";
+import { showCabinet } from "./cabinet.js";
 import { showCourses } from "./course.js";
 import { processAdminSessionText } from "./adminCatalog.js";
 import { handleAdminPanel } from "../commands/admin.js";
 
-const MENU_LOOKUP: Record<string, "portfolio" | "ai" | "hire" | "cv" | "contact" | "catalog" | "course" | "admin"> = {};
+const MENU_LOOKUP: Record<string, "portfolio" | "ai" | "hire" | "cv" | "contact" | "catalog" | "course" | "cabinet" | "admin"> = {};
 for (const lang of ["uz", "en"] as const) {
   MENU_LOOKUP[t(lang, "menuPortfolio")] = "portfolio";
   MENU_LOOKUP[t(lang, "menuAI")] = "ai";
@@ -40,6 +41,7 @@ for (const lang of ["uz", "en"] as const) {
   MENU_LOOKUP[t(lang, "menuContact")] = "contact";
   MENU_LOOKUP[t(lang, "menuCatalog")] = "catalog";
   MENU_LOOKUP[t(lang, "menuCourse")] = "course";
+  MENU_LOOKUP[t(lang, "menuCabinet")] = "cabinet";
   MENU_LOOKUP[t(lang, "menuAdmin")] = "admin";
 }
 
@@ -86,7 +88,7 @@ export async function handleTextMessage(ctx: Context, user: UserRow) {
 async function handleMenuAction(
   ctx: Context,
   user: UserRow,
-  action: "portfolio" | "ai" | "hire" | "cv" | "contact" | "catalog" | "course" | "admin",
+  action: "portfolio" | "ai" | "hire" | "cv" | "contact" | "catalog" | "course" | "cabinet" | "admin",
 ) {
   const lang = user.language;
   switch (action) {
@@ -109,6 +111,9 @@ async function handleMenuAction(
       return;
     case "course":
       await showCourses(ctx, user);
+      return;
+    case "cabinet":
+      await showCabinet(ctx, user);
       return;
     case "ai":
       await ctx.reply(t(lang, "aiPrompt"));

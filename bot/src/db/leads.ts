@@ -112,6 +112,17 @@ export async function listLeads(filter: {
   return data as LeadRow[];
 }
 
+export async function listUserLeads(userId: string, limit: number): Promise<LeadRow[]> {
+  const { data, error } = await db
+    .from("xbot_leads")
+    .select("*")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return (data ?? []) as LeadRow[];
+}
+
 export async function countLeadsByStatus(): Promise<Record<string, number>> {
   const { data, error } = await db.from("xbot_leads").select("status");
   if (error) throw error;

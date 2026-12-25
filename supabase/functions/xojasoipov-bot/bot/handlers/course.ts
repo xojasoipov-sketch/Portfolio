@@ -2,7 +2,7 @@ import type { Context } from "npm:grammy@1.31.0";
 import { InlineKeyboard } from "npm:grammy@1.31.0";
 import { env } from "../../config.ts";
 import { type AdminSession, clearAdminSession, getAdminSession, setAdminSession } from "../../db/adminSessions.ts";
-import { trackEvent } from "../../db/analytics.ts";
+import { lessonStats, trackEvent } from "../../db/analytics.ts";
 import { setConfigValue } from "../../db/botConfig.ts";
 import { getOrCreateActiveConversation, setConversationIntent } from "../../db/conversations.ts";
 import {
@@ -22,6 +22,7 @@ import {
   listCourses,
   listLessons,
   listMembers,
+  listPendingReceipts,
   markDone,
   moveMember,
   receiptSeen,
@@ -30,10 +31,12 @@ import {
   updateLesson,
 } from "../../db/course.ts";
 import type { UserRow } from "../../db/types.ts";
+import { t } from "../i18n.ts";
 import { getUserById, isAdmin } from "../../db/users.ts";
 import { escapeTelegramHtml } from "../../security/validation.ts";
 import { entitiesToHtml } from "../../utils/entitiesToHtml.ts";
 import { logger } from "../../utils/logger.ts";
+import { show } from "../../utils/show.ts";
 import { sendToMany } from "../../utils/sendToMany.ts";
 
 /**
@@ -45,27 +48,13 @@ import { sendToMany } from "../../utils/sendToMany.ts";
  * Course text is Uzbek only, like the lessons.
  */
 
-const HELP_URL = "https://t.me/xojasoipov";
+export const HELP_URL = "https://t.me/xojasoipov";
 const PRIME_URL = "https://primeos.uz";
 /** Telegram's limit is 4096 characters; the rest is room for the lesson title. */
 const MAX_LESSON_BODY = 3800;
 
 const userIsAdmin = (user: UserRow) => isAdmin(user.telegram_user_id, env.TELEGRAM_ADMIN_IDS);
 const errorText = (err: unknown) => (err instanceof Error ? err.message : String(err));
-
-async function show(ctx: Context, text: string, kb: InlineKeyboard, edit: boolean): Promise<void> {
-  const options = { parse_mode: "HTML" as const, reply_markup: kb, link_preview_options: { is_disabled: true } };
-  if (edit) {
-    try {
-      await ctx.editMessageText(text, options);
-      return;
-    } catch (err) {
-      if (errorText(err).includes("message is not modified")) return;
-      // Too old, or a video message: send a new one instead.
-    }
-  }
-  await ctx.reply(text, options);
-}
 
 // ---------------------------------------------------------------------------
 // Reader
@@ -195,13 +184,16 @@ async function showLesson(ctx: Context, user: UserRow, courseId: string, slot: n
     await ctx.reply(`${title}\n\n${text}`, { ...common, link_preview_options: { is_disabled: true }, reply_markup: kb });
   }
   if (videoFailed) await ctx.reply("Video hozir yuborilmadi. Birozdan so'ng darsni qayta oching.");
+  // The student panel lists what a person has started; the owner's own previews are not readers.
+  if (await userIsAdmin(user)) return;
+  await ensureMember(user.id, courseId, user.telegram_user_id);
   await trackEvent(user.id, "course_lesson_open", { course: courseId, slot });
 }
 
 async function finishLesson(ctx: Context, user: UserRow, courseId: string, slot: number): Promise<void> {
   if (!(await openLesson(ctx, user, courseId, slot))) return;
   await markDone(await ensureMember(user.id, courseId, user.telegram_user_id), slot);
-  await trackEvent(user.id, "course_lesson_done", { course: courseId, slot });
+  if (!(await userIsAdmin(user))) await trackEvent(user.id, "course_lesson_done", { course: courseId, slot });
   await ctx.answerCallbackQuery({ text: "Zo'r! Belgilab qo'ydim ✅" });
   await showCourse(ctx, user, courseId);
 }
@@ -351,11 +343,11 @@ async function resendReceipts(ctx: Context, courseId: string): Promise<void> {
 }
 
 /** From the courses back to the portfolio side: the next message opens a project request. */
-async function startHire(ctx: Context, user: UserRow): Promise<void> {
+export async function startHire(ctx: Context, user: UserRow, from = "course"): Promise<void> {
   const conversation = await getOrCreateActiveConversation(user.id);
   await setConversationIntent(conversation.id, "HIRE");
-  await trackEvent(user.id, "project_inquiry", { from: "course" });
-  await ctx.reply("Nima kerakligini bir gapda yozing. Masalan: \"Do'konimga buyurtma oladigan bot kerak\".");
+  await trackEvent(user.id, "project_inquiry", { from });
+  await ctx.reply(t(user.language, "hirePrompt"));
 }
 
 export async function handleCourseCallback(ctx: Context, user: UserRow, data: string): Promise<void> {
@@ -390,15 +382,16 @@ export async function handleCourseCallback(ctx: Context, user: UserRow, data: st
 const cancelKb = () => new InlineKeyboard().text("❌ Bekor qilish", "adm:cancel");
 
 async function showAdminCourses(ctx: Context, edit: boolean): Promise<void> {
-  const [courses, card] = await Promise.all([listCourses(), getCourseCard()]);
+  const [courses, card, receipts] = await Promise.all([listCourses(), getCourseCard(), listPendingReceipts()]);
   const kb = new InlineKeyboard();
-  for (const c of courses) kb.text(`${c.published ? "🟢" : "🔴"} ${c.title}`, `adm:crs:c:${c.id}`).row();
+  const waiting = (id: string) => receipts.filter((r) => r.course_id === id).length;
+  for (const c of courses) kb.text(`${c.published ? "🟢" : "🔴"} ${c.title}${waiting(c.id) ? ` · 🧾 ${waiting(c.id)}` : ""}`, `adm:crs:c:${c.id}`).row();
   kb.text(card ? "💳 Kartani almashtirish" : "💳 Karta qo'yish", "adm:crs:card").row().text("⬅️ Admin panel", "adm:root");
   await show(ctx, `🎓 <b>Kurslar</b>\n\n🟢 ochiq · 🔴 faqat siz ko'rasiz\nKarta: ${card ? "qo'yilgan" : "qo'yilmagan"}`, kb, edit);
 }
 
 async function showAdminCourse(ctx: Context, id: string, edit: boolean): Promise<void> {
-  const [course, card, lessons, pending, approved, waitlist, waitpaid] = await Promise.all([
+  const [course, card, lessons, pending, approved, waitlist, waitpaid, stats] = await Promise.all([
     getCourse(id),
     getCourseCard(),
     listLessons(id),
@@ -406,6 +399,7 @@ async function showAdminCourse(ctx: Context, id: string, edit: boolean): Promise
     listMembers(id, "approved"),
     listMembers(id, "waitlist"),
     listMembers(id, "waitpaid"),
+    lessonStats(id),
   ]);
   if (!course) return showAdminCourses(ctx, edit);
   const ready = (await peopleToTell(id)).length;
@@ -420,6 +414,13 @@ async function showAdminCourse(ctx: Context, id: string, edit: boolean): Promise
     "",
     `🔔 Kutayotganlar: ${waitlist.length + waitpaid.length} · 🧾 Chek: ${pending.length} · 👥 O'quvchilar: ${approved.length}`,
   ];
+  if (stats.size > 0) {
+    lines.push("", "👁 <b>Darslarni necha kishi ko'rdi</b>");
+    for (const l of lessons) {
+      const s = stats.get(l.slot);
+      if (s) lines.push(`${l.slot}-dars: ${s.opened} kishi ochdi, ${s.done} kishi bajardi`);
+    }
+  }
   const kb = new InlineKeyboard()
     .text(course.published ? "🔴 Kursni yopish" : "🟢 Kursni ochish", `adm:crs:pub:${id}:${course.published ? 0 : 1}`)
     .row()

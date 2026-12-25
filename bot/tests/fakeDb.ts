@@ -26,7 +26,12 @@ export const db = {
         run = () => find().slice(from, to + 1);
         return q;
       },
-      eq: (k: string, v: unknown) => (tests.push((r) => r[k] === v), q),
+      eq(k: string, v: unknown) {
+        const [col, key] = k.split("->>");
+        tests.push((r) => (key ? String((r[col!] as Row)[key]) : r[k]) === v);
+        return q;
+      },
+      gte: (k: string, v: string) => (tests.push((r) => String(r[k]) >= v), q),
       in: (k: string, v: unknown[]) => (tests.push((r) => v.includes(r[k])), q),
       update(patch: Row) {
         const find = run;

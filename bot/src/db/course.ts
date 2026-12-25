@@ -198,6 +198,20 @@ export async function receiptSeen(uniqueId: string, userId: string, courseId: st
   return (data ?? []).some((m) => m.user_id !== userId || m.course_id !== courseId);
 }
 
+/** Every course this person has touched. */
+export async function listMemberships(userId: string): Promise<CourseMember[]> {
+  const { data, error } = await db.from("xbot_course_members").select("*").eq("user_id", userId);
+  if (error) throw error;
+  return (data ?? []) as CourseMember[];
+}
+
+/** Receipts nobody has decided on yet, across all courses. */
+export async function listPendingReceipts(): Promise<Pick<CourseMember, "course_id">[]> {
+  const { data, error } = await db.from("xbot_course_members").select("course_id").eq("status", "pending");
+  if (error) throw error;
+  return (data ?? []) as Pick<CourseMember, "course_id">[];
+}
+
 export async function listMembers(courseId: string, status: MemberStatus): Promise<CourseMember[]> {
   const { data, error } = await db
     .from("xbot_course_members")

@@ -46,7 +46,7 @@ export const STATUS_LABEL: Record<string, string> = {
 export function buildLeadNotificationText(lead: LeadRow): string {
   const featuresLine = lead.features?.length ? lead.features.map((f) => `• ${f}`).join("\n") : "—";
   return [
-    "🚨 <b>YANGI MIJOZ</b>",
+    lead.status === "NEW" ? "🚨 <b>YANGI MIJOZ</b>" : "💼 <b>SO'ROV</b>",
     "",
     `👤 <b>Ism:</b> ${escapeTelegramHtml(lead.first_name ?? "—")}`,
     lead.telegram_username ? `📱 <b>Telegram:</b> ${escapeTelegramHtml(lead.telegram_username)}` : null,
