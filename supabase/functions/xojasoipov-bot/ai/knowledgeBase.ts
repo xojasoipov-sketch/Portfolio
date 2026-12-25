@@ -1,4 +1,5 @@
 import { loadAllKnowledge } from "../db/knowledge.ts";
+import { getCourseCard, listCourses, listLessons, saleOpen } from "../db/course.ts";
 import { logger } from "../utils/logger.ts";
 import * as fallback from "./knowledgeData.ts";
 
@@ -23,10 +24,36 @@ export async function buildKnowledgeContext(): Promise<string> {
       list.push({ key: item.key, ...((item.content as object) ?? {}) });
       byCategory.set(item.category, list);
     }
+    const courses = await courseFacts();
+    if (courses.length > 0) byCategory.set("courses", courses);
     return renderContext(Object.fromEntries(byCategory));
   } catch (err) {
     logger.warn({ err }, "knowledge base DB load failed, using static fallback");
     return staticContext();
+  }
+}
+
+/** What the agent may say about the courses: only the open ones, and a price only once it can be paid. */
+async function courseFacts(): Promise<unknown[]> {
+  try {
+    const [courses, card] = await Promise.all([listCourses(), getCourseCard()]);
+    return await Promise.all(
+      courses
+        .filter((c) => c.published)
+        .map(async (c) => {
+          const lessons = await listLessons(c.id);
+          return {
+            title: c.title,
+            about: c.tagline,
+            lessons: lessons.map((l) => ({ title: l.title, free: l.is_free })),
+            price: saleOpen(c, card, lessons) ? c.price : "To'liq kurs hali sotuvda emas",
+            how: 'Menyudagi "🎓 Kurslar" tugmasi',
+          };
+        }),
+    );
+  } catch (err) {
+    logger.warn({ err }, "course facts unavailable");
+    return [];
   }
 }
 

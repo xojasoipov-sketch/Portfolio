@@ -26,11 +26,12 @@ import { catalogKeyboard, cvKeyboard, handoffKeyboard, leadConfirmKeyboard, port
 import { t } from "../i18n.ts";
 import { env } from "../../config.ts";
 import { isAdmin } from "../../db/users.ts";
-import { getAdminSession } from "../../db/adminSessions.ts";
+import { clearAdminSession, getAdminSession } from "../../db/adminSessions.ts";
+import { showCourses } from "./course.ts";
 import { processAdminSessionText } from "./adminCatalog.ts";
 import { handleAdminPanel } from "../commands/admin.ts";
 
-const MENU_LOOKUP: Record<string, "portfolio" | "ai" | "hire" | "cv" | "contact" | "catalog" | "admin"> = {};
+const MENU_LOOKUP: Record<string, "portfolio" | "ai" | "hire" | "cv" | "contact" | "catalog" | "course" | "admin"> = {};
 for (const lang of ["uz", "en"] as const) {
   MENU_LOOKUP[t(lang, "menuPortfolio")] = "portfolio";
   MENU_LOOKUP[t(lang, "menuAI")] = "ai";
@@ -38,6 +39,7 @@ for (const lang of ["uz", "en"] as const) {
   MENU_LOOKUP[t(lang, "menuCV")] = "cv";
   MENU_LOOKUP[t(lang, "menuContact")] = "contact";
   MENU_LOOKUP[t(lang, "menuCatalog")] = "catalog";
+  MENU_LOOKUP[t(lang, "menuCourse")] = "course";
   MENU_LOOKUP[t(lang, "menuAdmin")] = "admin";
 }
 
@@ -63,13 +65,17 @@ export async function handleTextMessage(ctx: Context, user: UserRow) {
   // asked for, not a question for the AI. Re-checked against isAdmin() here
   // too, not just trusted from the row's existence, in case admin status was
   // revoked while the session was open.
+  const menuAction = MENU_LOOKUP[text.trim()];
   const pendingAdminSession = await getAdminSession(user.telegram_user_id);
   if (pendingAdminSession && (await isAdmin(user.telegram_user_id, env.TELEGRAM_ADMIN_IDS))) {
-    await processAdminSessionText(ctx, user.telegram_user_id, pendingAdminSession, text);
-    return;
+    if (!menuAction) {
+      await processAdminSessionText(ctx, user.telegram_user_id, pendingAdminSession, text);
+      return;
+    }
+    // A menu button means "never mind", not a new price called "📄 CV".
+    await clearAdminSession(user.telegram_user_id);
   }
 
-  const menuAction = MENU_LOOKUP[text.trim()];
   if (menuAction) return handleMenuAction(ctx, user, menuAction);
 
   if (looksLikeSpam(text)) return; // silently drop obvious spam, no engagement signal to give it
@@ -80,7 +86,7 @@ export async function handleTextMessage(ctx: Context, user: UserRow) {
 async function handleMenuAction(
   ctx: Context,
   user: UserRow,
-  action: "portfolio" | "ai" | "hire" | "cv" | "contact" | "catalog" | "admin",
+  action: "portfolio" | "ai" | "hire" | "cv" | "contact" | "catalog" | "course" | "admin",
 ) {
   const lang = user.language;
   switch (action) {
@@ -100,6 +106,9 @@ async function handleMenuAction(
     case "catalog":
       await trackEvent(user.id, "catalog_open");
       await ctx.reply(t(lang, "catalogPrompt"), { reply_markup: catalogKeyboard(lang) });
+      return;
+    case "course":
+      await showCourses(ctx, user);
       return;
     case "ai":
       await ctx.reply(t(lang, "aiPrompt"));

@@ -12,6 +12,8 @@ export async function upsertUser(input: {
   firstName?: string | null;
   languageHint?: Language;
   source?: Source;
+  /** Known only from a private chat: false when they write to the bot, true when they block it. */
+  blocked?: boolean;
 }): Promise<UserRow> {
   const { data: existing } = await db
     .from("xbot_users")
@@ -26,6 +28,7 @@ export async function upsertUser(input: {
         telegram_username: input.telegramUsername ?? existing.telegram_username,
         first_name: input.firstName ?? existing.first_name,
         last_seen_at: new Date().toISOString(),
+        is_blocked: input.blocked ?? existing.is_blocked,
       })
       .eq("id", existing.id)
       .select("*")
@@ -48,6 +51,11 @@ export async function upsertUser(input: {
   if (error) throw error;
   logger.info({ telegramUserId: input.telegramUserId }, "new user registered");
   return data as UserRow;
+}
+
+export async function getUserById(id: string): Promise<UserRow | null> {
+  const { data } = await db.from("xbot_users").select("*").eq("id", id).maybeSingle();
+  return (data as UserRow) ?? null;
 }
 
 export async function isAdmin(telegramUserId: number, envAdminIds: number[]): Promise<boolean> {

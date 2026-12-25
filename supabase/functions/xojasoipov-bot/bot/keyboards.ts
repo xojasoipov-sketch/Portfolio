@@ -29,8 +29,11 @@ export const CV_PDF_URL = `${SITE_ORIGIN}/Saidburxon-Xojasoipov-CV.pdf`;
  * (the /admin command and every "adm:"/"admin_*" callback still re-check
  * isAdmin() themselves regardless of what this keyboard shows).
  */
-export function mainMenuKeyboard(lang: Language, isAdmin = false): Keyboard {
-  const kb = new Keyboard()
+export function mainMenuKeyboard(lang: Language, isAdmin = false, courseOpen = false): Keyboard {
+  const kb = new Keyboard();
+  // Until the owner opens the course only the owner sees the way in.
+  if (courseOpen || isAdmin) kb.text(t(lang, "menuCourse")).row();
+  kb
     .text(t(lang, "menuPortfolio"))
     .text(t(lang, "menuAI"))
     .row()
@@ -95,24 +98,26 @@ export function adminLeadKeyboard(leadId: string, telegramUsername: string | nul
     .text("📋 Batafsil", `lead_detail:${leadId}`)
     .text("✅ Qabul qilish", `lead_status:${leadId}:QUALIFIED`)
     .row()
-    .text("🔄 Reviewing", `lead_status:${leadId}:REVIEWING`)
-    .text("❌ Reject", `lead_status:${leadId}:REJECTED`)
+    .text("🔄 Ko'rib chiqilmoqda", `lead_status:${leadId}:REVIEWING`)
+    .text("❌ Rad etish", `lead_status:${leadId}:REJECTED`)
     .row()
-    .text("⭐ High Priority", `lead_priority:${leadId}:URGENT`);
+    .text("⭐ Shoshilinch", `lead_priority:${leadId}:URGENT`);
 }
 
 export function adminPanelKeyboard(): InlineKeyboard {
   return new InlineKeyboard()
-    .text("📊 Statistics", "admin_stats")
+    .text("📊 Statistika", "admin_stats")
     .row()
-    .text("💼 Leads", "admin_leads:ALL")
-    .text("🔥 Hot Leads", "admin_leads:HOT")
+    .text("💼 So'rovlar", "admin_leads:ALL")
+    .text("🔥 Shoshilinchlar", "admin_leads:HOT")
     .row()
-    .text("🆕 New Leads", "admin_leads:NEW")
+    .text("🆕 Yangi so'rovlar", "admin_leads:NEW")
     .row()
     .text("💰 Xizmatlar narxlari", "adm:cat")
     .row()
     .text("📦 Paketlar", "adm:pk")
+    .row()
+    .text("🎓 Kurslar", "adm:crs")
     .row()
     .text("👥 Foydalanuvchilar", "adm:u:0");
 }

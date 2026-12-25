@@ -8,9 +8,10 @@ import type { Language, UserRow } from "../../db/types.ts";
 import { handleHandoffCancel, handleHandoffSend, handleLeadCancel, handleLeadConfirm, handleLeadEdit } from "./message.ts";
 import { CV_PDF_URL, adminLeadKeyboard } from "../keyboards.ts";
 import { formatWeeklyReport } from "../commands/admin.ts";
-import { buildLeadNotificationText } from "../../notifications/admin.ts";
+import { PRIORITY_LABEL, STATUS_LABEL, buildLeadNotificationText } from "../../notifications/admin.ts";
 import { logger } from "../../utils/logger.ts";
 import { handleChannelCallback } from "./channel.ts";
+import { handleCourseCallback } from "./course.ts";
 import { handleAdminPanelCallback } from "./adminCatalog.ts";
 import { t } from "../i18n.ts";
 
@@ -38,6 +39,7 @@ export async function handleCallbackQuery(ctx: Context, user: UserRow) {
   }
   if (data === "handoff_send") return handleHandoffSend(ctx, user);
   if (data === "handoff_cancel") return handleHandoffCancel(ctx);
+  if (data.startsWith("crs:")) return handleCourseCallback(ctx, user, data);
   if (data === "cv_pdf") return handleCvPdf(ctx, user.language);
 
   if (
@@ -95,7 +97,7 @@ async function handleAdminCallback(ctx: Context, data: string) {
   if (action === "lead_status") {
     const [leadId, status] = rest;
     await updateLeadStatus(leadId!, status as never, String(ctx.from?.id ?? "admin"));
-    await ctx.answerCallbackQuery({ text: `Status: ${status}` });
+    await ctx.answerCallbackQuery({ text: `Holati: ${STATUS_LABEL[status!] ?? status}` });
     await refreshLeadCard(ctx, leadId!);
     return;
   }
@@ -103,7 +105,7 @@ async function handleAdminCallback(ctx: Context, data: string) {
   if (action === "lead_priority") {
     const [leadId, priority] = rest;
     await updateLeadPriority(leadId!, priority as never, String(ctx.from?.id ?? "admin"));
-    await ctx.answerCallbackQuery({ text: `Priority: ${priority}` });
+    await ctx.answerCallbackQuery({ text: `Muhimligi: ${PRIORITY_LABEL[priority!] ?? priority}` });
     await refreshLeadCard(ctx, leadId!);
     return;
   }
@@ -112,7 +114,7 @@ async function handleAdminCallback(ctx: Context, data: string) {
     const leadId = rest[0]!;
     const lead = await getLead(leadId);
     await ctx.answerCallbackQuery();
-    if (!lead) return ctx.reply("Lead topilmadi.");
+    if (!lead) return ctx.reply("So'rov topilmadi.");
     await ctx.reply(formatLeadDetail(lead), { parse_mode: "HTML" });
     return;
   }
@@ -139,12 +141,12 @@ async function handleAdminCallback(ctx: Context, data: string) {
     const counts = await countLeadsByStatus();
     return ctx.reply(
       [
-        "💼 <b>Leads</b>",
-        `🆕 New: ${counts.NEW ?? 0}`,
-        `🔄 Reviewing: ${counts.REVIEWING ?? 0}`,
-        `💬 Contacted: ${counts.CONTACTED ?? 0}`,
-        `✅ Qualified: ${counts.QUALIFIED ?? 0}`,
-        `❌ Rejected: ${counts.REJECTED ?? 0}`,
+        "💼 <b>So'rovlar</b>",
+        `🆕 Yangi: ${counts.NEW ?? 0}`,
+        `🔄 Ko'rib chiqilmoqda: ${counts.REVIEWING ?? 0}`,
+        `💬 Bog'lanildi: ${counts.CONTACTED ?? 0}`,
+        `✅ Qabul qilindi: ${counts.QUALIFIED ?? 0}`,
+        `❌ Rad etildi: ${counts.REJECTED ?? 0}`,
       ].join("\n"),
       { parse_mode: "HTML" },
     );
@@ -182,21 +184,21 @@ async function refreshLeadCard(ctx: Context, leadId: string): Promise<void> {
 function formatLeadDetail(lead: Awaited<ReturnType<typeof getLead>>): string {
   if (!lead) return "—";
   return [
-    `📋 <b>Lead #${lead.id.slice(0, 8)}</b>`,
+    `📋 <b>So'rov #${lead.id.slice(0, 8)}</b>`,
     `👤 ${escapeTelegramHtml(lead.first_name ?? "—")} ${lead.telegram_username ? `(${escapeTelegramHtml(lead.telegram_username)})` : ""}`,
     `💼 ${escapeTelegramHtml(lead.project_type ?? "—")}`,
     `📝 ${escapeTelegramHtml(lead.description ?? lead.conversation_summary ?? "—")}`,
     `💰 ${escapeTelegramHtml(lead.budget ?? "Aniqlanmagan")} · ⏱ ${escapeTelegramHtml(lead.deadline ?? "Aniqlanmagan")}`,
-    `🔥 ${lead.lead_score ?? "—"}/100 · 📌 ${lead.priority} · 📍 ${lead.status}`,
+    `🔥 ${lead.lead_score ?? "—"}/100 · 📌 ${PRIORITY_LABEL[lead.priority] ?? lead.priority} · 📍 ${STATUS_LABEL[lead.status] ?? lead.status}`,
   ].join("\n");
 }
 
 function formatLeadList(leads: Awaited<ReturnType<typeof listLeads>>): string {
-  if (leads.length === 0) return "Lead topilmadi.";
+  if (leads.length === 0) return "So'rov topilmadi.";
   return leads
     .map(
       (l) =>
-        `• <b>${escapeTelegramHtml(l.project_type ?? "—")}</b> — ${escapeTelegramHtml(l.first_name ?? "—")} (${l.priority}, ${l.status})`,
+        `• <b>${escapeTelegramHtml(l.project_type ?? "—")}</b> — ${escapeTelegramHtml(l.first_name ?? "—")} (${PRIORITY_LABEL[l.priority] ?? l.priority}, ${STATUS_LABEL[l.status] ?? l.status})`,
     )
     .join("\n");
 }

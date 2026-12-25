@@ -14,6 +14,8 @@ import {
 } from "../../db/adminSessions.ts";
 import { listRecentUsers } from "../../db/users.ts";
 import { escapeTelegramHtml } from "../../security/validation.ts";
+import { handleBroadcastCallback } from "../commands/admin.ts";
+import { handleCourseAdminCallback, processCourseSessionText } from "./course.ts";
 import { adminPanelKeyboard } from "../keyboards.ts";
 
 /**
@@ -514,6 +516,8 @@ export async function handleAdminPanelCallback(ctx: Context, data: string): Prom
   }
   if (route === "cat") return handleCatalogCallback(ctx, parts.slice(2));
   if (route === "pk") return handlePackageCallback(ctx, parts.slice(2));
+  if (route === "crs") return handleCourseAdminCallback(ctx, parts.slice(2));
+  if (route === "bc") return handleBroadcastCallback(ctx, parts[2] === "go", parts[3] ?? "");
   if (route === "u") return showUsersList(ctx, Number(parts[2] ?? 0) || 0, true);
 
   await ctx.answerCallbackQuery();
@@ -550,6 +554,8 @@ export async function processAdminSessionText(
     await ctx.reply("❌ Bekor qilindi.", { reply_markup: adminPanelKeyboard() });
     return;
   }
+
+  if (await processCourseSessionText(ctx, telegramUserId, session, text)) return;
 
   const ctxData = session.context as Record<string, unknown>;
 
@@ -691,6 +697,7 @@ export async function processAdminSessionText(
     default: {
       // Unrecognised/stale session -- clear it so the user isn't stuck.
       await clearAdminSession(telegramUserId);
+      await ctx.reply("Oldingi amal bekor qilindi. Xabaringizni qayta yuboring.");
       return;
     }
   }

@@ -32,9 +32,10 @@ const rows: { category: string; key: string; content: unknown }[] = [
 
 async function main() {
   for (const row of rows) {
-    const { error } = await db.from("knowledge_items").upsert(
+    const { error } = await db.from("xbot_knowledge_items").upsert(
       { category: row.category, key: row.key, content: row.content, updated_at: new Date().toISOString() },
-      { onConflict: "category,key" },
+      // Prices are edited from the bot's admin panel; a re-seed must not undo that.
+      { onConflict: "category,key", ignoreDuplicates: row.category === "pricing" },
     );
     if (error) {
       console.error(`FAILED ${row.category}/${row.key}:`, error.message);
