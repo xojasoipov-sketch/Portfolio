@@ -59,10 +59,11 @@ insert into public.xbot_course_lessons (course_id, slot, title, is_free, body) v
 2. Pastdagi matnni nusxalang, [ ] ichini o''zingiznikiga almashtiring va yuboring.
 3. Sahifa chiqqach telefonda oching. Yoqmagan joyini oddiy gap bilan ayting.
 4. Publish yoki Share tugmasini bosing va havolani oling.
+5. Bepul hisobda bu tugma chiqmasa: sahifani index.html fayl qilib yuklab oling, bitta papkaga soling va app.netlify.com/drop ga tashlang. Ro''yxatdan o''ting, shunda havola hammaga ochiladi.
 
 <b>Tayyor matn:</b>
 <pre>Menga bitta sahifali sayt yasab ber.
-Kim uchun: [qo''lda tort pishiraman, Toshkent]
+Kim uchun: [uyda tort pishiraman, Toshkent]
 Nima bo''lsin: [3 ta tort, narxi, yetkazib berish sharti]
 Tugma: "Telegramda yozish", havolasi [t.me/sizning_nomingiz]
 Ko''rinishi: [och fon, katta rasm joylari, telefonda qulay]
@@ -78,8 +79,10 @@ Bilmagan ma''lumotingni o''ylab topma, mendan so''ra.</pre>
 2. Bot nomini, keyin manzilini yozing. Manzil "bot" bilan tugaydi va keyin o''zgarmaydi, shoshilmang.
 3. BotFather uzun kalit (token) beradi. Uni hech kimga, Claude''ga ham yubormang.
 4. python.org dan Python o''rnating.
-5. Pastdagi matnni Claude''ga yuboring, chiqqan faylni bot.py nomi bilan saqlang.
-6. Fayl turgan papkada terminal ochib, <code>python bot.py</code> yozing va kalitni kiriting.
+5. Pastdagi matnni Claude''ga yuboring, chiqqan faylni alohida papkaga bot.py nomi bilan saqlang (bot.py.txt emas).
+6. Papka tepasidagi manzil qatoriga <code>cmd</code> yozib, Enter bosing.
+7. Qora oynaga <code>python bot.py</code> yozing. Topilmadi desa: <code>py bot.py</code>.
+8. Kalitni sichqonchaning o''ng tugmasi bilan joylang va Enter bosing.
 
 <b>Tayyor matn:</b>
 <pre>Python''da bitta faylli Telegram bot yoz, nomi bot.py.
@@ -90,7 +93,7 @@ Har tugmaga javob: [javoblaringiz].
 Internet uzilsa to''xtab qolmasin.
 Oxirida Windows''da qanday ishga tushirishni qadam-baqadam yoz.</pre>
 
-⚠️ Kalitni kiritayotganda ekranda hech narsa ko''rinmaydi, bu to''g''ri. Joylab, Enter bosing.
+⚠️ Kalitni joylaganda ekranda hech narsa ko''rinmaydi, bu to''g''ri.
 ⚠️ Kompyuter o''chsa, bot ham to''xtaydi. Uni serverga qo''yish to''liq kursda.
 ⚠️ Kalit begonaga tushib qolsa, BotFather''dan shu botga yangi kalit oling.
 
@@ -113,7 +116,7 @@ Keyin faqat topilgan xatolarni tuzat, boshqa joyga tegma.</pre>
 
 ⚠️ Claude o''z xatosini o''tkazib yuborishi mumkin. Oxirgi sinov doim sizniki.
 
-<b>Vazifa:</b> 1-darsdagi sahifangizni shu beshta sinovdan o''tkazing.'),
+<b>Vazifa:</b> sahifangizda 1 va 5-sinovni, botingizda 2, 3 va 4-sinovni qiling. Topgan birinchi xatongizni Claude''ga tuzattiring.'),
 ('bot', 4, 'Buyurtma qabul qiladigan bot', false, ''),
 ('bot', 5, 'Ma''lumot yo''qolmaydi: baza', false, ''),
 ('bot', 6, 'To''lov cheki va tasdiqlash', false, ''),
