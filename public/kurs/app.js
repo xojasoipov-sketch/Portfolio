@@ -207,7 +207,7 @@ function soonRow(c) {
   const button = el("button", { type: "button", "aria-label": `${c.title}: ochilganda xabar bering` }, icon("bell"), "Ochilganda xabar bering");
   button.addEventListener("click", () => press(button, async () => {
     home = await api("wait", { course: c.id });
-    toast("Yozib qo'ydim. Ochilganda botga xabar keladi.");
+    toast("Yozib qo'ydik. Ochilganda botga xabar keladi.");
     return route;
   }));
   return el("div", {}, picture(c.id, "pic"), el("div", {}, el("strong", {}, c.title), el("p", {}, c.tagline)),
@@ -301,8 +301,8 @@ function openSheet(id, slot) {
     button = main("Tushunarli", close);
     later = false;
   } else {
-    line = "Sotuv hali ochilmagan. Ochilganda botga xabar beramiz.";
-    button = main("Xabar bering", () => press(button, async () => {
+    line = "Sotuv hali ochilmagan. Ochilganda botga yozamiz.";
+    button = main("Ochilganda xabar bering", () => press(button, async () => {
       home = await api("wait", { course: id });
       if (sheet) openSheet(id, slot); // the same window, now with the promise kept
     }));
@@ -330,6 +330,7 @@ function openSheet(id, slot) {
   document.body.append(box);
   sheet = box;
   box.showModal();
+  box.scrollTop = 0; // focusing the button may have scrolled a long list
   backButton();
 }
 
