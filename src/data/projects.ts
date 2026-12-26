@@ -13,6 +13,7 @@ import sahnaApp from "@/assets/projects/gallery/sahna-app.webp";
 import primeKun from "@/assets/projects/gallery/prime-kun.webp";
 import primeEkotizim from "@/assets/projects/gallery/prime-ekotizim.webp";
 import dliCatalog from "@/assets/projects/gallery/dli-catalog.webp";
+import primeVideo from "@/assets/capabilities/prime-video.webp";
 import smmShot from "@/assets/capabilities/smm.webp";
 import dliSmm from "@/assets/projects/gallery/dli-adm-ads-content.webp";
 
@@ -231,7 +232,7 @@ export const PROJECTS: Project[] = [
     summary:
       "Chatbot emas, AI operatsion tizim: bitta buyruq bilan rejalaydi, agentlar bilan bajaradi va natijani tekshiradi.",
     detail:
-      "Kompyuterda ishlaydigan AI operatsion tizim: ovoz yoki matn bilan, o'zbek, rus va ingliz tilida buyruq berasiz. PRIME buyruqni tushunadi, reja tuzadi, kerakli AI model va agentlarni ishga soladi, keyin natijani dalil bilan tekshiradi. 25 dan ortiq tayyor agent (kotib, savdogar, hisobchi, kontentchi, tadqiqotchi), Telegram, brauzer va fayllar bilan ishlaydi, Obsidian qaydlarida ikkinchi miya. Yuborish, o'chirish va to'lovdan oldin har safar so'raydi, har amal jurnalga yoziladi. Windows, macOS va Linux'da.",
+      "Kompyuterda ishlaydigan AI operatsion tizim: ovoz yoki matn bilan, o'zbek, rus va ingliz tilida buyruq berasiz. PRIME buyruqni tushunadi, reja tuzadi, kerakli AI model va agentlarni ishga soladi, keyin natijani dalil bilan tekshiradi. 25 dan ortiq tayyor agent (kotib, savdogar, hisobchi, kontentchi, tadqiqotchi), kompaniya uchun video va Reels tayyorlab, tasdiqdan keyin Instagram va YouTube'ga joylaydi. Telegram, brauzer va fayllar bilan ishlaydi, Obsidian qaydlarida ikkinchi miya. Yuborish, o'chirish va to'lovdan oldin har safar so'raydi, har amal jurnalga yoziladi. Windows, macOS va Linux'da.",
     tech: [
       "Python",
       "JavaScript",
@@ -248,6 +249,10 @@ export const PROJECTS: Project[] = [
         alt: "PRIME: ertalabdan kechgacha siz o'rningizda ishlaydi",
       },
       {
+        src: primeVideo,
+        alt: "PRIME SMM paneli: tayyor video Instagram va YouTube'ga joylash uchun tasdiq kutyapti",
+      },
+      {
         src: primeEkotizim,
         alt: "PRIME ulanishlari: Telegram, Instagram, YouTube, Google",
       },
@@ -256,7 +261,7 @@ export const PROJECTS: Project[] = [
     ],
     videos: [
       {
-        src: "videos/prime-os.mp4",
+        src: "videos/prime-os-720.mp4",
         poster: "videos/prime-os.jpg",
         title: "70 soniyada PRIME qanday ishlaydi",
       },

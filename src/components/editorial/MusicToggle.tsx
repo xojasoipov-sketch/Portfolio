@@ -2,35 +2,19 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { asset } from "@/lib/asset";
 
-/**
- * Where the gain lands once the fade-in finishes. Deliberately well under 1:
- * this starts without being asked for, so it has to sit under whatever the
- * visitor is doing rather than announce itself.
- */
-const VOLUME = 0.55;
+/** Where the gain lands once the fade-in finishes: quiet, under the page. */
+const VOLUME = 0.12;
 
 /** How long the fade at play/pause takes, in ms. */
 const FADE_MS = 700;
 
 /**
- * A small sound button in the corner of every page (it used to be drawn as
- * a turntable; the behaviour below is unchanged). The track starts on its own when
- * a visitor arrives; anyone who would rather not hear it taps the deck once
- * and it lifts the arm for the rest of this visit. Nothing is remembered
- * across visits -- every fresh load, from anyone, including someone who
- * paused it last time, starts the record again on their first touch. An
- * earlier version stored the "off" choice in localStorage and respected it
- * on the next load; that was deliberately removed so the music never stays
- * silent for a returning visitor who never got a chance to hear it play.
+ * Optional background music, off until the visitor asks for it. It never
+ * starts on its own: an employer opening the site at work must not be met by
+ * sound (owner's decision, 2026-12-26; it used to autoplay).
  *
- * Autoplay cannot simply be called and trusted. Every current browser refuses
- * to start audible media before the page has seen a user gesture, and the
- * rejection is a promise rejection rather than an error you can feature-test
- * for in advance. So this tries to play immediately, and when that is refused
- * it arms a one-shot listener and starts on the visitor's very first
- * interaction instead -- a tap, a scroll, a key. In practice that is the same
- * moment for anyone who actually engages with the page, and it is the closest
- * to "plays on arrival" that is achievable without fighting the platform.
+ * It lives in the root route, above the outlet, so one player serves every
+ * page and moving between them does not interrupt the track.
  *
  * Playback runs through the Web Audio API rather than a bare
  * `HTMLMediaElement.volume` ramp. Two problems pushed it there: some mobile
@@ -53,8 +37,6 @@ const FADE_MS = 700;
 export function MusicToggle() {
   const elRef = useRef<HTMLAudioElement | null>(null);
   const fadeRef = useRef<number | null>(null);
-  /** Lets the off switch take down the first-gesture fallback the effect armed. */
-  const disarmRef = useRef<(() => void) | null>(null);
   const [playing, setPlaying] = useState(false);
 
   const graph = useRef<{
@@ -81,8 +63,8 @@ export function MusicToggle() {
         g = { ctx, source, gain };
         graph.current = g;
       } catch {
-        // No Web Audio -- fall through to a silent no-op; the button still
-        // toggles and the disc still turns, just without sound.
+        // No Web Audio -- the button still
+        // toggles the element itself.
         return null;
       }
     }
@@ -106,8 +88,7 @@ export function MusicToggle() {
     }
     // If it is still not running, the timeout won the race and the element
     // would play into a context that passes nothing to the speakers -- which
-    // is silence wearing every symptom of success. Report it as a failure so
-    // the caller can leave the fallback armed instead.
+    // is silence wearing every symptom of success.
     return g.ctx.state === "running" ? g : null;
   }, []);
 
@@ -131,26 +112,25 @@ export function MusicToggle() {
     fadeRef.current = requestAnimationFrame(tick);
   }, []);
 
-  /** Start playing. Resolves false when the browser refused. */
+  /** Start playing; if the browser refuses, the button just stays off. */
   const start = useCallback(async () => {
     const el = elRef.current;
-    if (!el) return false;
+    if (!el) return;
     // Build (or resume) the graph before play(): on WebKit, a suspended
     // context passes no audio to its destination even while the element
     // itself is happily playing, which is silence with every other symptom
     // of success -- currentTime advancing, no error, `playing` state true.
-    const g = await ensureGraph();
+    await ensureGraph();
     // No graph means the element's own output is what reaches the speakers,
     // and it defaults to 1. Setting volume here is the only thing standing
     // between a browser without Web Audio and full-blast playback.
-    if (!g) el.volume = VOLUME;
+    if (!graph.current) el.volume = VOLUME;
     try {
       await el.play();
       setPlaying(true);
-      if (g) fadeTo(VOLUME, false);
-      return true;
+      fadeTo(VOLUME, false);
     } catch {
-      return false;
+      setPlaying(false);
     }
   }, [ensureGraph, fadeTo]);
 
@@ -176,76 +156,9 @@ export function MusicToggle() {
     };
   }, []);
 
-  /**
-   * Start on arrival: try outright, and fall back to the visitor's first
-   * interaction when the browser refuses.
-   *
-   * Three things this has to get right, each of which was wrong at some
-   * point and produced a different silent failure:
-   *
-   * - Only events that actually grant user activation are listened for.
-   *   `wheel` and `touchstart` do not (`pointerup`, `click` and `touchend`
-   *   do), so firing on those spent the one attempt while `play()` was still
-   *   guaranteed to be refused. `keydown` is excluded on purpose and not for
-   *   that reason: arrow keys and Tab are how someone reads the page with a
-   *   screen reader, and navigating is not asking for music.
-   * - The listeners are disarmed only once a start has actually succeeded.
-   *   Disarming first meant one refused attempt killed the fallback for the
-   *   rest of the visit.
-   * - Gestures landing on the deck itself are skipped, or a visitor whose
-   *   first act is pressing the button would have pointerdown start the music
-   *   and the click that follows stop it again: pressed play, got silence.
-   */
-  useEffect(() => {
-    let cancelled = false;
-    const events = ["pointerup", "click", "touchend"] as const;
-
-    const disarm = () => {
-      for (const name of events) {
-        window.removeEventListener(name, onGesture, true);
-      }
-    };
-    disarmRef.current = disarm;
-
-    function onGesture(e: Event) {
-      const target = e.target as Element | null;
-      if (target?.closest?.(".ed-music-toggle")) return;
-      void start().then((ok) => {
-        if (ok) disarm();
-      });
-    }
-
-    // Armed before the autoplay attempt is made, not after it resolves: that
-    // attempt takes hundreds of milliseconds, and a visitor who tapped inside
-    // that window would land on no listener at all. Capture phase, so a
-    // gesture is seen even when something downstream stops propagation.
-    for (const name of events) {
-      window.addEventListener(name, onGesture, true);
-    }
-
-    void start().then((ok) => {
-      // Autoplay went through on its own, so the fallback is not needed.
-      if (ok && !cancelled) disarm();
-    });
-
-    return () => {
-      cancelled = true;
-      disarm();
-      disarmRef.current = null;
-    };
-  }, [start]);
-
-  const toggle = async () => {
-    if (playing) {
-      // Takes down the first-gesture fallback too, or the next scroll or tap
-      // on the page would start the music right back up a moment after this
-      // press turned it off -- nothing is remembered past this visit, but a
-      // pause is still a pause for the rest of it.
-      disarmRef.current?.();
-      stop();
-      return;
-    }
-    await start();
+  const toggle = () => {
+    if (playing) stop();
+    else void start();
   };
 
   return (
@@ -284,16 +197,10 @@ export function MusicToggle() {
         className="hx-sound"
         data-playing={playing || undefined}
         onClick={toggle}
-        aria-pressed={playing}
-        aria-label={playing ? "Musiqani to'xtatish" : "Fon musiqasini yoqish"}
         title={playing ? "Musiqani to'xtatish" : "Fon musiqasini yoqish"}
       >
-        {/* Four level bars: flat while silent, moving while the track
-            plays. Styled in src/home.css (.hx-sound). */}
-        <i aria-hidden="true" />
-        <i aria-hidden="true" />
-        <i aria-hidden="true" />
-        <i aria-hidden="true" />
+        <span aria-hidden="true">♫</span>
+        {playing ? "Sound On" : "Sound Off"}
       </button>
     </>
   );

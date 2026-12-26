@@ -12,9 +12,9 @@ import { Magnetic } from "./Magnetic";
 import { FIGURE } from "./media";
 
 const ROLES = [
+  "Full-Stack Developer",
   "PRIME OS va HISOBIM asoschisi",
   "Claude bo'yicha kurs muallifi",
-  "Full-stack dasturchi",
 ] as const;
 
 /**
@@ -126,7 +126,9 @@ export function Hero() {
             className="hx-role hx-in"
             style={{ "--d": 4 } as React.CSSProperties}
           >
-            <strong>AI master, AI injener</strong>
+            <strong>
+              AI Master <em>&amp; Engineer</em>
+            </strong>
             <RoleCycle />
           </p>
 
