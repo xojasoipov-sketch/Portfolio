@@ -201,9 +201,22 @@ it("tells full-course waiters only once the full course is on sale", async () =>
   expect((await tap(boss, "adm:crs:nwy:bot")).log.filter((m) => m.to === 50)).toHaveLength(1);
 });
 
+it("offers the mini app only where Telegram allows that button", async () => {
+  const shelf = async (type: string) => {
+    const c = chat(50, { chat: { id: 50, type } });
+    await course.showCourses(c.ctx, buyer);
+    return c.log[0]!.buttons.some((b) => b.web_app);
+  };
+  expect([await shelf("private"), await shelf("supergroup")]).toEqual([true, false]);
+});
+
 it("keeps Telegram's own id after the first send of a video address", async () => {
+  Object.assign(tables.xbot_course_lessons![1]!, { video: "https://x/2.mp4" });
+  await tap(boss, "crs:l:bot:2");
+  expect(tables.xbot_course_lessons![1]!.video).toBe("TGFILE");
+  // The mini app plays a free video from its address, so that one is kept.
   await tap(buyer, "crs:l:bot:1");
-  expect(tables.xbot_course_lessons![0]!.video).toBe("TGFILE");
+  expect(tables.xbot_course_lessons![0]!.video).toBe("https://x/1.mp4");
 });
 
 it("does not call a sent video failed when only its id could not be saved", async () => {

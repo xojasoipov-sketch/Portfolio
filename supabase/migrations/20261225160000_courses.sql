@@ -56,17 +56,17 @@ insert into public.xbot_course_lessons (course_id, slot, title, is_free, body) v
 'Natija: do''stingizga yuborsa bo''ladigan havola.
 
 1. claude.ai ga kiring. Bepul tarif yetadi.
-2. Pastdagi matnni nusxalang, [ ] ichini o''zingiznikiga almashtiring va yuboring.
-3. Sahifa chiqqach telefonda oching. Yoqmagan joyini oddiy gap bilan ayting.
+2. Pastdagi matnni nusxalang, [ ] ichini o''zingiznikiga almashtiring va yuboring. Mahsulot suratingiz bo''lsa, qo''shib yuboring.
+3. Sahifa chiqqach narxlarni o''qib chiqing va telefonda oching. Yoqmagan joyini oddiy gap bilan ayting.
 4. Publish yoki Share tugmasini bosing va havolani oling.
 5. Bepul hisobda bu tugma chiqmasa: sahifani index.html fayl qilib yuklab oling, bitta papkaga soling va app.netlify.com/drop ga tashlang. Ro''yxatdan o''ting, shunda havola hammaga ochiladi.
 
 <b>Tayyor matn:</b>
 <pre>Menga bitta sahifali sayt yasab ber.
-Kim uchun: [uyda tort pishiraman, Toshkent]
-Nima bo''lsin: [3 ta tort, narxi, yetkazib berish sharti]
-Tugma: "Telegramda yozish", havolasi [t.me/sizning_nomingiz]
-Ko''rinishi: [och fon, katta rasm joylari, telefonda qulay]
+Men kimman: [uyda tort pishiraman, Toshkent]
+Nima sotaman: [shokoladli tort 250 000 so''m, asalli tort 220 000 so''m, yetkazib berish sharti]
+Bitta tugma: "Telegramda yozish", havolasi [t.me/sizning_nomingiz]
+Ko''rinishi: [och fon, katta rasmlar, telefonda qulay]
 Bilmagan ma''lumotingni o''ylab topma, mendan so''ra.</pre>
 
 ⚠️ Sahifa chiqmasa: Sozlamalar, Capabilities bo''limida fayl yaratish yoqilganini tekshiring.

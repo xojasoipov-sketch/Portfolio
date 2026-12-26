@@ -60,6 +60,7 @@ export const db = {
         };
         return q;
       },
+      single: async () => ({ data: structuredClone(run()[0] ?? null), error: null }),
       maybeSingle: async () => ({ data: structuredClone(run()[0] ?? null), error: null }),
       then: (ok: (v: unknown) => unknown) => ok({ data: structuredClone(run()), error: null }),
     };

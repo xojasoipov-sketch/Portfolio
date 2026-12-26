@@ -15,6 +15,8 @@ import { env } from "../config.ts";
 const SITE_ORIGIN = "https://xojasoipov-sketch.github.io/Portfolio";
 const CATALOG_URL = `${SITE_ORIGIN}/xizmatlar`;
 const CV_URL = `${SITE_ORIGIN}/cv`;
+/** The courses are their own mini app, apart from the portfolio (public/kurs). */
+export const COURSE_APP_URL = `${SITE_ORIGIN}/kurs/`;
 
 /**
  * Never becomes a button target. The download button is a callback, and the

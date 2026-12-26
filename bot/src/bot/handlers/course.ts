@@ -32,6 +32,7 @@ import {
 } from "../../db/course.js";
 import type { UserRow } from "../../db/types.js";
 import { t } from "../i18n.js";
+import { COURSE_APP_URL } from "../keyboards.js";
 import { getUserById, isAdmin } from "../../db/users.js";
 import { escapeTelegramHtml } from "../../security/validation.js";
 import { entitiesToHtml } from "../../utils/entitiesToHtml.js";
@@ -64,6 +65,8 @@ const errorText = (err: unknown) => (err instanceof Error ? err.message : String
 export async function showCourses(ctx: Context, user: UserRow, edit = false): Promise<void> {
   const [courses, admin] = await Promise.all([listCourses(), userIsAdmin(user)]);
   const kb = new InlineKeyboard();
+  // Telegram refuses the whole message if this kind of button is sent to a group.
+  if (ctx.chat?.type === "private") kb.webApp("📱 Kurslar ilovasini ochish", COURSE_APP_URL).row();
   for (const c of courses) kb.text(`${c.published ? "🎓" : "🛠"} ${c.title}`, `crs:c:${c.id}`).row();
   kb.text("🤖 Biznesimga yordamchi kerak", "crs:prime").row().url("💬 Savol berish", HELP_URL);
   const lines = ["🎓 <b>Kurslar</b>", "", "Har darsda bitta ish qilasiz va natijasini o'zingiz ko'rasiz. Birinchi darslar bepul."];
@@ -123,8 +126,8 @@ export async function showCourse(ctx: Context, user: UserRow, courseId: string, 
   await show(ctx, text, kb, edit);
 }
 
-/** The lesson if this person may open it; otherwise tells them why not and returns null. */
-async function openLesson(ctx: Context, user: UserRow, courseId: string, slot: number): Promise<CourseLesson | null> {
+/** The lesson if this person may open it, otherwise the reason in words. The chat and the mini app share this gate. */
+export async function lessonFor(user: UserRow, courseId: string, slot: number): Promise<CourseLesson | string> {
   const [course, lessons, member, admin] = await Promise.all([
     getCourse(courseId),
     listLessons(courseId),
@@ -132,17 +135,29 @@ async function openLesson(ctx: Context, user: UserRow, courseId: string, slot: n
     userIsAdmin(user),
   ]);
   const lesson = lessons.find((l) => l.slot === slot);
-  const refusal =
-    !course || !lesson || !canSee(course, member, admin)
-      ? "Bu dars hozir ochiq emas."
-      : !hasContent(lesson)
-        ? "Bu dars hali tayyorlanmoqda."
-        : !canOpen(lesson, member, admin)
-          ? "Bu dars to'liq kursda ochiladi."
-          : null;
-  if (!refusal) return lesson!;
-  await ctx.answerCallbackQuery({ text: refusal, show_alert: true });
+  if (!course || !lesson || !canSee(course, member, admin)) return "Bu dars hozir ochiq emas.";
+  if (!hasContent(lesson)) return "Bu dars hali tayyorlanmoqda.";
+  if (!canOpen(lesson, member, admin)) return "Bu dars to'liq kursda ochiladi.";
+  return lesson;
+}
+
+async function openLesson(ctx: Context, user: UserRow, courseId: string, slot: number): Promise<CourseLesson | null> {
+  const lesson = await lessonFor(user, courseId, slot);
+  if (typeof lesson !== "string") return lesson;
+  await ctx.answerCallbackQuery({ text: lesson, show_alert: true });
   return null;
+}
+
+/** The student panel lists what a person has started; the owner's own previews are not readers. */
+export async function recordOpen(user: UserRow, courseId: string, slot: number): Promise<void> {
+  if (await userIsAdmin(user)) return;
+  await ensureMember(user.id, courseId, user.telegram_user_id);
+  await trackEvent(user.id, "course_lesson_open", { course: courseId, slot });
+}
+
+export async function recordDone(user: UserRow, courseId: string, slot: number): Promise<void> {
+  await markDone(await ensureMember(user.id, courseId, user.telegram_user_id), slot);
+  if (!(await userIsAdmin(user))) await trackEvent(user.id, "course_lesson_done", { course: courseId, slot });
 }
 
 async function showLesson(ctx: Context, user: UserRow, courseId: string, slot: number): Promise<void> {
@@ -169,7 +184,8 @@ async function showLesson(ctx: Context, user: UserRow, courseId: string, slot: n
         reply_markup: text ? undefined : kb,
       });
       // Telegram has the file now; its own id is instant next time.
-      if (sent.video && lesson.video.startsWith("https://")) {
+      // A free one keeps its address: the mini app plays it from there.
+      if (sent.video && !lesson.is_free && lesson.video.startsWith("https://")) {
         // The video is already with the reader: a failed cache write must not be told as a failed video.
         await cacheLessonVideo(courseId, slot, lesson.video, sent.video.file_id).catch((err) =>
           logger.warn({ err: errorText(err), courseId, slot }, "lesson video id not cached"),
@@ -184,63 +200,72 @@ async function showLesson(ctx: Context, user: UserRow, courseId: string, slot: n
     await ctx.reply(`${title}\n\n${text}`, { ...common, link_preview_options: { is_disabled: true }, reply_markup: kb });
   }
   if (videoFailed) await ctx.reply("Video hozir yuborilmadi. Birozdan so'ng darsni qayta oching.");
-  // The student panel lists what a person has started; the owner's own previews are not readers.
-  if (await userIsAdmin(user)) return;
-  await ensureMember(user.id, courseId, user.telegram_user_id);
-  await trackEvent(user.id, "course_lesson_open", { course: courseId, slot });
+  await recordOpen(user, courseId, slot);
 }
 
 async function finishLesson(ctx: Context, user: UserRow, courseId: string, slot: number): Promise<void> {
   if (!(await openLesson(ctx, user, courseId, slot))) return;
-  await markDone(await ensureMember(user.id, courseId, user.telegram_user_id), slot);
-  if (!(await userIsAdmin(user))) await trackEvent(user.id, "course_lesson_done", { course: courseId, slot });
+  await recordDone(user, courseId, slot);
   await ctx.answerCallbackQuery({ text: "Zo'r! Belgilab qo'ydim ✅" });
   await showCourse(ctx, user, courseId);
 }
 
-async function joinWaitlist(ctx: Context, user: UserRow, courseId: string): Promise<void> {
+/** Puts the person on the right list; false when there is no such course. */
+export async function enterWaitlist(user: UserRow, courseId: string): Promise<boolean> {
   const course = await getCourse(courseId);
-  if (!course) {
-    await ctx.answerCallbackQuery();
-    return;
-  }
+  if (!course) return false;
   await ensureMember(user.id, courseId, user.telegram_user_id);
   const list = course.published ? "waitpaid" : "waitlist";
   const moved = await moveMember(user.id, courseId, ["none", "waitlist", "awaiting", "rejected"], list);
   if (moved) await trackEvent(user.id, "course_waitlist", { course: courseId });
+  return true;
+}
+
+async function joinWaitlist(ctx: Context, user: UserRow, courseId: string): Promise<void> {
+  if (!(await enterWaitlist(user, courseId))) {
+    await ctx.answerCallbackQuery();
+    return;
+  }
   await ctx.answerCallbackQuery({ text: "Yozib qo'ydim. Ochilganda xabar beraman." });
   await showCourse(ctx, user, courseId, true);
 }
 
-async function startPurchase(ctx: Context, user: UserRow, courseId: string): Promise<void> {
+/** Opens a purchase and returns what the buyer needs, or the reason it can't be opened. */
+export async function beginPurchase(user: UserRow, courseId: string): Promise<{ title: string; price: string; card: string } | string> {
   const [course, card, lessons] = await Promise.all([getCourse(courseId), getCourseCard(), listLessons(courseId)]);
-  if (!course || !saleOpen(course, card, lessons)) {
-    await ctx.answerCallbackQuery({ text: "To'liq kurs hozir sotuvda emas.", show_alert: true });
-    return;
-  }
+  if (!course || !saleOpen(course, card, lessons)) return "To'liq kurs hozir sotuvda emas.";
   await ensureMember(user.id, courseId, user.telegram_user_id);
   const moved = await moveMember(user.id, courseId, ["none", "waitlist", "waitpaid", "awaiting", "rejected"], "awaiting", {
     price: course.price,
   });
-  if (!moved) {
-    await ctx.answerCallbackQuery({ text: "Chekingiz tekshirilmoqda yoki kurs sizga ochiq.", show_alert: true });
+  if (!moved) return "Chekingiz tekshirilmoqda yoki kurs sizga ochiq.";
+  await trackEvent(user.id, "course_buy_open", { course: courseId });
+  return { title: course.title, price: course.price!, card: card! };
+}
+
+export const purchaseText = (p: { title: string; price: string; card: string }) =>
+  [
+    `🔓 <b>${escapeTelegramHtml(p.title)}</b>`,
+    `To'liq kurs: ${escapeTelegramHtml(p.price)}`,
+    "",
+    "1. Shu kartaga o'tkazing:",
+    `<code>${escapeTelegramHtml(p.card)}</code>`,
+    "2. Chekni rasm yoki PDF qilib shu yerga yuboring.",
+    "",
+    "Chekni Saidburxonning o'zi ko'radi. Tasdiqlagach darslar ochiladi va sizga xabar keladi.",
+  ].join("\n");
+
+async function startPurchase(ctx: Context, user: UserRow, courseId: string): Promise<void> {
+  const purchase = await beginPurchase(user, courseId);
+  if (typeof purchase === "string") {
+    await ctx.answerCallbackQuery({ text: purchase, show_alert: true });
     return;
   }
   await ctx.answerCallbackQuery();
-  await trackEvent(user.id, "course_buy_open", { course: courseId });
-  await ctx.reply(
-    [
-      `🔓 <b>${escapeTelegramHtml(course.title)}</b>`,
-      `To'liq kurs: ${escapeTelegramHtml(course.price!)}`,
-      "",
-      "1. Shu kartaga o'tkazing:",
-      `<code>${escapeTelegramHtml(card!)}</code>`,
-      "2. Chekni rasm yoki PDF qilib shu yerga yuboring.",
-      "",
-      "Chekni Saidburxonning o'zi ko'radi. Tasdiqlagach darslar ochiladi va sizga xabar keladi.",
-    ].join("\n"),
-    { parse_mode: "HTML", reply_markup: new InlineKeyboard().url("💬 Savol berish", HELP_URL) },
-  );
+  await ctx.reply(purchaseText(purchase), {
+    parse_mode: "HTML",
+    reply_markup: new InlineKeyboard().url("💬 Savol berish", HELP_URL),
+  });
 }
 
 /** A photo or file sent privately: the receipt of an open purchase, or a stray the sender is told about. */
