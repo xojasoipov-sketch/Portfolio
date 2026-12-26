@@ -165,7 +165,6 @@ export const PROJECTS: Project[] = [
       "SheetJS",
     ],
     shot: sahnaStudioShot,
-    poster: true,
     gallery: [
       {
         src: sahnaApp,
