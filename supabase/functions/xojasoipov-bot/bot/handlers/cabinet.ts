@@ -145,7 +145,7 @@ async function showStudy(ctx: Context, user: UserRow): Promise<void> {
     kb.text(`📚 ${course.title}`, `crs:c:${course.id}`).row();
   });
   if (mine.length === 0) lines.push("", "Hali dars boshlamagansiz. Kursni tanlang, birinchi darslar bepul.");
-  kb.text("🎓 Hamma kurslar", "crs:home").row().text(t(user.language, "cabBack"), "cab:home");
+  kb.text("🎓 Kurs", "crs:home").row().text(t(user.language, "cabBack"), "cab:home");
   await show(ctx, lines.join("\n"), kb, true);
 }
 

@@ -61,7 +61,7 @@ describe("the way in", () => {
     const log = await start(guest);
     expect(log).toHaveLength(1);
     expect(log[0]!.text).toContain("bir gapda yozing");
-    expect(log[0]!.menu.some((b) => b.includes("Kurslar"))).toBe(true);
+    expect(log[0]!.menu.some((b) => b.includes("🎓 Kurs"))).toBe(true);
   });
 
   it("asks ten questions from the course link, then hands over the lessons and keeps the place", async () => {
@@ -98,6 +98,31 @@ describe("the way in", () => {
     tables.xbot_courses![0]!.published = true;
     tables.xbot_course_members = [{ user_id: (guest as any).id, course_id: "bot", telegram_user_id: 50, status: "approved", attempt: 1, done: [], answers: [] }];
     expect((await start(guest, "kurs")).at(-1)!.text).not.toContain("1/10");
+  });
+});
+
+describe("one thing to press", () => {
+  it("answers the menu, its old name and the plain word with the app button alone", async () => {
+    const { handleTextMessage } = await import("../src/bot/handlers/message.js");
+    for (const text of ["🎓 Kurs", "🎓 Kurslar", "kurs", "Kurslar!"]) {
+      const c = chat(guest, { message: { text } });
+      await handleTextMessage(c.ctx, guest);
+      expect(c.log, text).toHaveLength(1);
+      expect(c.log[0]!.buttons, text).toEqual([expect.objectContaining({ text: "📱 Kurs ilovasini ochish", web_app: expect.anything() })]);
+    }
+  });
+
+  it("gives course visitors a short menu, and the gift one button even when the course is on sale", async () => {
+    expect((await start(guest, "kurs"))[0]!.menu).toEqual(["🎓 Kurs", "🚀 Portfolio"]);
+    expect((await start(guest))[0]!.menu.length).toBeGreaterThan(2);
+    tables.xbot_courses![0]!.price = "1 so'm";
+    tables.xbot_course_lessons![1]!.body = "pullik";
+    tables.xbot_bot_config = [{ key: "COURSE_CARD", value: "0000 0000 0000 0000" }];
+    await tap(guest, "crs:q:0:0");
+    Object.assign(member(), { answers: Array(10).fill(0) });
+    const gift = (await start(guest, "kurs")).at(-1)!;
+    expect(gift.text).toContain("to'liq kursda: 1 so'm");
+    expect(gift.buttons).toHaveLength(1);
   });
 });
 

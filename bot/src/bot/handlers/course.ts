@@ -34,7 +34,7 @@ import {
 } from "../../db/course.js";
 import type { UserRow } from "../../db/types.js";
 import { t } from "../i18n.js";
-import { COURSE_APP_URL } from "../keyboards.js";
+import { COURSE_APP_BUTTON, COURSE_APP_URL } from "../keyboards.js";
 import { COURSE_LINK, answerQuestion, answersReport } from "./courseWelcome.js";
 import { getUserById, isAdmin } from "../../db/users.js";
 import { escapeTelegramHtml } from "../../security/validation.js";
@@ -64,16 +64,15 @@ const errorText = (err: unknown) => (err instanceof Error ? err.message : String
 // Reader
 // ---------------------------------------------------------------------------
 
-/** The shelf: every course, open or being prepared. */
+/** The way into the course: one button and nothing to choose from. Everything else is inside the app. */
 export async function showCourses(ctx: Context, user: UserRow, edit = false): Promise<void> {
   const [courses, admin] = await Promise.all([listCourses(), userIsAdmin(user)]);
   const kb = new InlineKeyboard();
   // Telegram refuses the whole message if this kind of button is sent to a group.
-  if (ctx.chat?.type === "private") kb.webApp("📱 Kurslar ilovasini ochish", COURSE_APP_URL).row();
-  for (const c of courses) kb.text(`${c.published ? "🎓" : "🛠"} ${c.title}`, `crs:c:${c.id}`).row();
-  kb.text("🤖 Biznesimga yordamchi kerak", "crs:prime").row().url("💬 Savol berish", HELP_URL);
-  const lines = ["🎓 <b>Kurslar</b>", "", "Har darsda bitta ish qilasiz va natijasini o'zingiz ko'rasiz. Birinchi darslar bepul."];
-  if (courses.some((c) => !c.published)) lines.push("", "🛠 belgili kurslar tayyorlanmoqda, ochilganda xabar beramiz.");
+  if (ctx.chat?.type === "private") kb.webApp(COURSE_APP_BUTTON, COURSE_APP_URL);
+  else kb.url(COURSE_APP_BUTTON, COURSE_LINK);
+  const open = courses.filter((c) => c.published);
+  const lines = [`🎓 <b>${escapeTelegramHtml(open.length === 1 ? open[0]!.title : "Kurs")}</b>`, "", "Birinchi darslar bepul. Pastdagi tugmani bosing."];
   if (admin && courses.every((c) => !c.published)) lines.push("", "⚠️ <i>Hali birorta kurs ochilmagan. Menyudagi tugmani faqat siz ko'ryapsiz.</i>");
   if (!edit) await trackEvent(user.id, "course_open");
   await show(ctx, lines.join("\n"), kb, edit);
@@ -93,7 +92,7 @@ export function courseCard(
   if (!canSee(course, member, admin)) {
     lines.push(waiting ? "🔔 Kurs tayyorlanmoqda. Ochilganda shu yerga xabar keladi." : "Kurs tayyorlanmoqda. Ochilganda xabar beraymi?");
     if (!waiting) kb.text("🔔 Ha, xabar bering", `crs:wait:${course.id}`).row();
-    return { text: lines.join("\n"), kb: kb.text("⬅️ Kurslar", "crs:home") };
+    return { text: lines.join("\n"), kb: kb.text("⬅️ Kurs", "crs:home") };
   }
 
   const done = new Set(member?.done ?? []);
@@ -112,7 +111,7 @@ export function courseCard(
     else if (waiting) lines.push("", "🔔 To'liq kurs ochilganda sizga xabar beramiz.");
     else kb.text("🔔 To'liq kurs ochilsa xabar bering", `crs:wait:${course.id}`).row();
   }
-  kb.text("🛠 Menga qilib bering", "crs:hire").row().text("⬅️ Kurslar", "crs:home").url("💬 Savol berish", HELP_URL);
+  kb.text("🛠 Menga qilib bering", "crs:hire").row().text("⬅️ Kurs", "crs:home").url("💬 Savol berish", HELP_URL);
   return { text: lines.join("\n"), kb };
 }
 
@@ -428,7 +427,7 @@ export async function handleCourseCallback(ctx: Context, user: UserRow, data: st
         .url("Batafsil", PRIME_URL)
         .text("📝 Ariza qoldirish", "crs:hire")
         .row()
-        .text("⬅️ Kurslar", "crs:home"),
+        .text("⬅️ Kurs", "crs:home"),
       true,
     );
   }
@@ -447,7 +446,7 @@ async function showAdminCourses(ctx: Context, edit: boolean): Promise<void> {
   const waiting = (id: string) => receipts.filter((r) => r.course_id === id).length;
   for (const c of courses) kb.text(`${c.published ? "🟢" : "🔴"} ${c.title}${waiting(c.id) ? ` · 🧾 ${waiting(c.id)}` : ""}`, `adm:crs:c:${c.id}`).row();
   kb.text(card ? "💳 Kartani almashtirish" : "💳 Karta qo'yish", "adm:crs:card").row().text("⬅️ Admin panel", "adm:root");
-  await show(ctx, `🎓 <b>Kurslar</b>\n\n🟢 ochiq · 🔴 faqat siz ko'rasiz\nKarta: ${card ? "qo'yilgan" : "qo'yilmagan"}`, kb, edit);
+  await show(ctx, `🎓 <b>Kurs</b>\n\n🟢 ochiq · 🔴 faqat siz ko'rasiz\nKarta: ${card ? "qo'yilgan" : "qo'yilmagan"}`, kb, edit);
 }
 
 async function showAdminCourse(ctx: Context, id: string, edit: boolean): Promise<void> {
@@ -493,7 +492,7 @@ async function showAdminCourse(ctx: Context, id: string, edit: boolean): Promise
   }
   if (pending.length > 0) kb.text(`🧾 Cheklarni ko'rish (${pending.length})`, `adm:crs:rc:${id}`).row();
   if (ready > 0) kb.text(`🔔 Kutayotgan ${ready} kishiga yozish`, `adm:crs:nw:${id}`).row();
-  await show(ctx, lines.join("\n"), kb.text("⬅️ Kurslar", "adm:crs"), edit);
+  await show(ctx, lines.join("\n"), kb.text("⬅️ Kurs", "adm:crs"), edit);
 }
 
 async function showAdminLessons(ctx: Context, id: string): Promise<void> {

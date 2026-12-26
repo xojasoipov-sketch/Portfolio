@@ -128,6 +128,12 @@ describe("what the app may see", () => {
 });
 
 describe("buying", () => {
+  it("names an agreed price before the sale opens, and sells only when every paid lesson is there", async () => {
+    expect((await call(50, "home")).body.courses[0]).toMatchObject({ price: "299 000 so'm", onSale: true });
+    Object.assign(tables.xbot_course_lessons![1]!, { body: "", video: null });
+    expect((await call(50, "home")).body.courses[0]).toMatchObject({ price: "299 000 so'm", onSale: false });
+    expect((await call(50, "buy", { course: "bot" })).status).toBe(409);
+  });
   it("shows the card, writes the same steps in the chat and waits for the receipt", async () => {
     const p = (await call(50, "buy", { course: "bot" })).body;
     expect(p).toMatchObject({ price: "299 000 so'm", card: "0000 0000 0000 0000", told: true });

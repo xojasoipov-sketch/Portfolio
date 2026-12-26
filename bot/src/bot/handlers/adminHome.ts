@@ -33,7 +33,7 @@ export async function showAdminHome(ctx: Context, edit: boolean): Promise<void> 
   if (receipts.length > 0) waiting.push(`🧾 Tekshirilmagan chek: ${receipts.length}`);
   const kb = new InlineKeyboard()
     .text("💼 Mijozlar", "adm:l")
-    .text("🎓 Kurslar", "adm:crs")
+    .text("🎓 Kurs", "adm:crs")
     .row()
     .text("💰 Narxlar", "adm:pr")
     .text("📢 Kanal va xabar", "adm:ch")

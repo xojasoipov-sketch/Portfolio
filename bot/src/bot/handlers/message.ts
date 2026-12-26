@@ -44,6 +44,11 @@ for (const lang of ["uz", "en"] as const) {
   MENU_LOOKUP[t(lang, "menuCabinet")] = "cabinet";
   MENU_LOOKUP[t(lang, "menuAdmin")] = "admin";
 }
+// The names before 2026-12-26: a phone keeps the old keyboard until its next /start.
+MENU_LOOKUP["🎓 Kurslar"] = "course";
+MENU_LOOKUP["🎓 Courses (in Uzbek)"] = "course";
+/** "kurs" typed by hand asks for the same thing as the button. */
+const COURSE_WORD = /^kurs(lar)?[.!?]*$/i;
 
 export async function handleTextMessage(ctx: Context, user: UserRow) {
   const text = ctx.message?.text;
@@ -79,6 +84,7 @@ export async function handleTextMessage(ctx: Context, user: UserRow) {
   }
 
   if (menuAction) return handleMenuAction(ctx, user, menuAction);
+  if (COURSE_WORD.test(text.trim())) return handleMenuAction(ctx, user, "course");
 
   if (looksLikeSpam(text)) return; // silently drop obvious spam, no engagement signal to give it
 

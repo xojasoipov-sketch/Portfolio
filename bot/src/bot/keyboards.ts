@@ -17,6 +17,7 @@ const CATALOG_URL = `${SITE_ORIGIN}/xizmatlar`;
 const CV_URL = `${SITE_ORIGIN}/cv`;
 /** The courses are their own mini app, apart from the portfolio (public/kurs). */
 export const COURSE_APP_URL = `${SITE_ORIGIN}/kurs/`;
+export const COURSE_APP_BUTTON = "📱 Kurs ilovasini ochish";
 
 /**
  * Never becomes a button target. The download button is a callback, and the
@@ -48,6 +49,11 @@ export function mainMenuKeyboard(lang: Language, isAdmin = false, courseOpen = f
     .text(t(lang, "menuCatalog"));
   if (isAdmin) kb.row().text(t(lang, "menuAdmin"));
   return kb.resized();
+}
+
+/** For people who came for the course: two ways to go, not nine. A plain /start brings the whole menu. */
+export function courseMenuKeyboard(lang: Language): Keyboard {
+  return new Keyboard().text(t(lang, "menuCourse")).text(t(lang, "menuPortfolio")).resized();
 }
 
 /** Katalog tugmasi bosilganda — to'g'ridan-to'g'ri xizmatlar katalogi sahifasiga, mini ilova sifatida ochiladi. */

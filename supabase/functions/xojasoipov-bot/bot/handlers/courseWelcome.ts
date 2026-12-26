@@ -19,7 +19,7 @@ import type { UserRow } from "../../db/types.ts";
 import { isAdmin } from "../../db/users.ts";
 import { escapeTelegramHtml } from "../../security/validation.ts";
 import { show } from "../../utils/show.ts";
-import { COURSE_APP_URL } from "../keyboards.ts";
+import { COURSE_APP_BUTTON, COURSE_APP_URL } from "../keyboards.ts";
 
 /**
  * The way in from a channel post (?start=kurs): what the course gives, ten
@@ -120,11 +120,9 @@ async function showGift(ctx: Context, user: UserRow, course: Course, answers: nu
       ? `Qolgan ${lessons.length - free.length} ta dars to'liq kursda: ${escapeTelegramHtml(course.price!)}.`
       : `Qolgan ${lessons.length - free.length} ta dars to'liq kursda. U ochilganda shu yerga xabar keladi.`,
   );
-  const kb = new InlineKeyboard().webApp("🎁 Darslarni ochish", `${COURSE_APP_URL}#${course.id}`).row();
-  if (onSale) kb.text(`🔓 To'liq kurs: ${course.price}`, `crs:buy:${course.id}`).row();
-  // Somebody with a business may rather have it made.
-  if (answers[GOAL] === 1 || answers[WORK] === 0 || answers[FOR_WHOM] === 1) kb.text("🛠 Menga tayyor qilib bering", "crs:hire");
-  await show(ctx, lines.join("\n"), kb, edit);
+  // Somebody with a business may rather have it made. Said in words: the message keeps one button.
+  if (answers[GOAL] === 1 || answers[WORK] === 0 || answers[FOR_WHOM] === 1) lines.push("", "Tayyor bot yoki sayt kerak bo'lsa, shu yerga bir gapda yozing.");
+  await show(ctx, lines.join("\n"), new InlineKeyboard().webApp(COURSE_APP_BUTTON, `${COURSE_APP_URL}#${course.id}`), edit);
 }
 
 /** What the people on the list answered, for the owner. */

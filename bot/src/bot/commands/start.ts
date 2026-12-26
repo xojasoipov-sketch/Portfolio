@@ -3,7 +3,7 @@ import type { Source, UserRow } from "../../db/types.js";
 import { trackEvent } from "../../db/analytics.js";
 import { env } from "../../config.js";
 import { isAdmin } from "../../db/users.js";
-import { mainMenuKeyboard } from "../keyboards.js";
+import { courseMenuKeyboard, mainMenuKeyboard } from "../keyboards.js";
 import { t } from "../i18n.js";
 import { listCourses } from "../../db/course.js";
 import { showCourses } from "../handlers/course.js";
@@ -35,9 +35,10 @@ export async function handleStart(ctx: Context, user: UserRow) {
     listCourses().catch(() => []),
   ]);
   const forCourse = COURSE_PAYLOAD.test(payload);
+  const open = courses.some((c) => c.published);
   // The menu can only travel with a message of its own, so both greetings carry it.
   await ctx.reply(t(user.language, forCourse ? "welcomeCourse" : "welcome"), {
-    reply_markup: mainMenuKeyboard(user.language, admin, courses.some((c) => c.published)),
+    reply_markup: forCourse && open && !admin ? courseMenuKeyboard(user.language) : mainMenuKeyboard(user.language, admin, open),
   });
   if (forCourse && !(await showWelcome(ctx, user))) await showCourses(ctx, user);
 }
