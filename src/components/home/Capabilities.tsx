@@ -5,14 +5,14 @@ import { Reveal, Rise } from "./Reveal";
 
 /**
  * What the shipped systems already do for a business, each shown with a
- * real screen from the product that does it (DLI Shop's AI SMM admin and
- * primeos.uz). Copy stays in the owner's spoken Uzbek, no invented numbers.
+ * screen from the product that does it: DLI Shop's AI SMM admin, and the
+ * worked examples on primeos.uz (their figures are samples). Copy stays in the owner's spoken Uzbek, no invented numbers.
  */
 const CAPABILITIES = [
   {
     no: "01",
     name: "Instagram va YouTube avtomatlashtirish",
-    note: "Post, Reels va video ssenariy o'zi yoziladi. 5 kundan 30 kungacha kontent reja va joylash kalendari tuziladi, siz faqat tasdiqlaysiz.",
+    note: "Post va Reels matni o'zi yoziladi, 5 kundan 30 kungacha kontent reja tuziladi. Siz tasdiqlaganingizdan keyin joylanadi.",
     from: "DLI Shop AI SMM, PRIME",
     shot: smmShot,
     alt: "DLI Shop AI SMM: kontent yaratish, kontent strategiyasi va kalendar ekranlari",
@@ -20,7 +20,7 @@ const CAPABILITIES = [
   {
     no: "02",
     name: "Biznesingizni tizimlashtirish",
-    note: "Ertalab kun rejasi keladi. Mijozga javob qoralanadi, hisob-faktura tayyorlanadi, Excel o'zi saralanadi.",
+    note: "Kun rejasi, mijozga javob va hisob-faktura PRIME'da. O'quvchi, davomat va to'lovlar SadiPrime'da. Kirim, chiqim va qarzlar HISOBIM'da.",
     from: "PRIME, SadiPrime, HISOBIM",
     shot: dayShot,
     alt: "PRIME: ertalabdan kechgacha siz o'rningizda ishlaydi",
@@ -55,8 +55,8 @@ export function Capabilities() {
           />
           <Reveal as="p" className="hx-cap-intro" i={2}>
             Takroriy ishni tizimga topshirasiz, vaqtingiz mijoz va o'sishga
-            qoladi. Quyidagilar ishlab turgan loyihalarimdan olingan haqiqiy
-            ekranlar.
+            qoladi. Quyidagi ekranlar o'z mahsulotlarimdan olingan, undagi
+            raqamlar misol uchun.
           </Reveal>
         </div>
 
