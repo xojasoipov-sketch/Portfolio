@@ -12,13 +12,13 @@ import { Magnetic } from "./Magnetic";
 import { AVATAR, FIGURE } from "./media";
 
 const ROLES = [
-  "SadiPrime Lab asoschisi",
   "Full-stack dasturchi",
   "AI-yechimlar mutaxassisi",
+  "PRIME OS va HISOBIM asoschisi",
 ] as const;
 
 /**
- * The line under the name changes role every few seconds: the old one
+ * The line under the headline changes role every few seconds: the old one
  * blurs and sinks away while the next one comes into focus. The widest
  * role sizes the box (all three share one grid cell), so nothing around
  * it ever shifts. The first role is what is rendered and read first;
@@ -38,7 +38,7 @@ function RoleCycle() {
   }, [reduce]);
 
   return (
-    <span className="hx-eyebrow-sub hx-cycle">
+    <span className="hx-cycle">
       {ROLES.map((r, i) => (
         <span key={r} data-on={i === on || undefined} aria-hidden={i !== on}>
           {r}
@@ -49,8 +49,8 @@ function RoleCycle() {
 }
 
 /**
- * The hook (uslub.md, 5.1): the visitor's three pains in plain ink, the
- * one promise, the one CTA, and next to them the owner himself.
+ * Who this is: the owner's name as the headline, the role under it, one
+ * line on the work, the one CTA, and next to them the portrait.
  *
  * The first paint is the finished frame. The entrance is a short CSS
  * animation that needs no JavaScript (lines rise out of their own mask),
@@ -119,31 +119,34 @@ export function Hero() {
               className="hx-avatar"
               decoding="async"
             />
-            <span>
-              Saidburxon Xojasoipov
-              <RoleCycle />
-            </span>
+            <span>Salom, men</span>
           </p>
 
           <h1 className="hx-h1">
-            {[
-              ["Javobsiz", "xabarlar."],
-              ["Yo'qolgan", "arizalar."],
-              ["Charchagan", "admin."],
-            ].map(([a, b], i) => (
-              <span className="hx-line" key={a}>
-                <span style={{ "--d": i + 1 } as React.CSSProperties}>
-                  {a} <b>{b}</b>
-                </span>
+            <span className="hx-line">
+              <span style={{ "--d": 1 } as React.CSSProperties}>
+                Saidburxon
               </span>
-            ))}
+            </span>{" "}
+            <span className="hx-line">
+              <span style={{ "--d": 2 } as React.CSSProperties}>
+                <b>Xojasoipov</b>
+              </span>
+            </span>
           </h1>
+
+          <p
+            className="hx-role hx-in"
+            style={{ "--d": 4 } as React.CSSProperties}
+          >
+            <RoleCycle />
+          </p>
 
           <p
             className="hx-sub hx-in"
             style={{ "--d": 5 } as React.CSSProperties}
           >
-            Bularni <em>tinch</em> ishlaydigan tizimga aylantiraman.
+            Sun'iy intellekt bilan <em>ishlaydigan</em> mahsulotlar quraman.
           </p>
 
           <div
@@ -155,8 +158,8 @@ export function Hero() {
                 Bog'lanish <Arrow size="0.95em" />
               </a>
             </Magnetic>
-            <a href="#work" className="hx-textlink">
-              Ishlarni ko'rish <Arrow direction="down" size="0.9em" />
+            <a href="#loyihalar" className="hx-textlink">
+              Loyihalarim <Arrow direction="down" size="0.9em" />
             </a>
           </div>
         </div>

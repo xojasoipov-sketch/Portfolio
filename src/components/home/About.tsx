@@ -5,6 +5,8 @@ import {
   useScroll,
   useTransform,
 } from "framer-motion";
+import { Link } from "@tanstack/react-router";
+import { Arrow } from "@/components/editorial/icons";
 import { Reveal, Rise } from "./Reveal";
 import { CLOSEUP } from "./media";
 
@@ -70,20 +72,16 @@ export function About() {
               parts={[{ t: "Men" }, { t: "kimman?", b: true }]}
             />
             <Reveal as="p" className="hx-lead" i={2}>
-              Men full-stack dasturchi va AI-yechimlar mutaxassisiman. G'oyani
-              ishlaydigan mahsulotgacha o'zim olib boraman. So'nggi yillarda
-              asosiy yo'nalishim sun'iy intellekt bilan integratsiya qilingan
-              tizimlar: AI mijozlarga xizmat botlari, ko'p-provayderli AI
-              infratuzilma, avtomatlashtirilgan SMM tizimlari va CRM'lar.
-            </Reveal>
-            <Reveal as="p" className="hx-body" i={3}>
-              Zamonaviy AI-yordamchi vositalar bilan ishlaganim uchun
-              loyihalarni an'anaviy agentliklarga nisbatan sezilarli tezroq
-              yetkazib bera olaman. Birinchi ishlaydigan natijani odatda 3–7 kun
-              ichida ko'rasiz.
+              Full-stack dasturchi va AI-yechimlar mutaxassisi. PRIME OS va
+              HISOBIM asoschisi.
             </Reveal>
             <Reveal as="p" className="hx-quote" i={4}>
               Har bir taklif taxmin emas, real tekshiruv natijasiga asoslanadi.
+            </Reveal>
+            <Reveal className="hx-about-cv" i={4}>
+              <Link to="/cv" className="hx-textlink">
+                To'liq CV <Arrow size="0.9em" />
+              </Link>
             </Reveal>
           </div>
         </div>

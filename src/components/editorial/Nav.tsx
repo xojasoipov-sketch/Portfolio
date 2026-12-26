@@ -16,7 +16,7 @@ const LINKS: { to: string; hash?: string; label: string }[] = [
   { to: "/", hash: "work", label: "Ishlarim" },
   { to: "/", hash: "about", label: "Men haqimda" },
   { to: "/", hash: "skills", label: "Ko'nikmalar" },
-  { to: "/", hash: "services", label: "Xizmatlar" },
+  { to: "/", hash: "sertifikatlar", label: "Sertifikatlar" },
   { to: "/", hash: "contact", label: "Aloqa" },
 ];
 
@@ -148,7 +148,7 @@ export function Nav() {
       <header
         style={{
           position: "fixed",
-          top: 0,
+          top: "var(--desk-bar, 0px)",
           left: 0,
           right: 0,
           zIndex: 60,

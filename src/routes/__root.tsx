@@ -11,6 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { DesktopBar } from "../components/editorial/DesktopBar";
 import { useTelegramMiniApp } from "../lib/telegram-miniapp";
 import { trackPageview } from "../lib/analytics";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -267,6 +268,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <DesktopBar />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       {/* Fixed to the viewport corner, so it rides above every route without

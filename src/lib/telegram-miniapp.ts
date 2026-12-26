@@ -15,6 +15,8 @@ interface TelegramWebApp {
   disableVerticalSwipes?(): void;
   setHeaderColor?(color: string): void;
   setBackgroundColor?(color: string): void;
+  openLink?(url: string): void;
+  platform?: string;
   colorScheme?: "light" | "dark";
   viewportStableHeight?: number;
   onEvent?(event: string, handler: () => void): void;
@@ -28,6 +30,41 @@ export function getTelegramWebApp(): TelegramWebApp | null {
   const tg = (globalThis as { Telegram?: { WebApp?: TelegramWebApp } }).Telegram
     ?.WebApp;
   return tg ?? null;
+}
+
+/** Clients that run on a computer. The SDK reports "unknown" in a browser. */
+const COMPUTER_CLIENTS = new Set([
+  "tdesktop",
+  "macos",
+  "unigram",
+  "web",
+  "weba",
+  "webk",
+]);
+
+/**
+ * True inside a Telegram client on a computer, where a Mini App opens in a
+ * phone-sized window. False during SSR, on phones and in ordinary browsers.
+ */
+export function useTelegramOnComputer(): boolean {
+  const [onComputer, setOnComputer] = useState(false);
+  useEffect(() => {
+    const platform = getTelegramWebApp()?.platform;
+    setOnComputer(platform !== undefined && COMPUTER_CLIENTS.has(platform));
+  }, []);
+  return onComputer;
+}
+
+/**
+ * Opens the current page in the visitor's own browser. The hash is dropped on
+ * purpose: Telegram puts the signed launch data there, and it must not end up
+ * in browser history.
+ */
+export function openInBrowser(): void {
+  const url = window.location.origin + window.location.pathname;
+  const tg = getTelegramWebApp();
+  if (tg?.openLink) tg.openLink(url);
+  else window.open(url, "_blank", "noopener");
 }
 
 /**
