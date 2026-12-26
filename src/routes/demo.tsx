@@ -166,6 +166,34 @@ const key = (kind: string, vertical: string) => `${kind}:${vertical}`;
 
 // ---------------------------------------------------------------- page ----
 
+/**
+ * Lives outside DemoPage on purpose. A component created during render is a new
+ * type every time, so React rebuilds everything under it on each keystroke and
+ * the field being typed in loses focus after one letter.
+ */
+function Card({
+  className = "",
+  children,
+  style,
+}: {
+  className?: string;
+  children: React.ReactNode;
+  style?: CSSProperties;
+}) {
+  return (
+    <div
+      style={{
+        background:
+          "linear-gradient(180deg, rgba(255,255,255,0.03), transparent 40%), rgba(255,255,255,0.025)",
+        ...style,
+      }}
+      className={`rounded-3xl border border-white/[0.07] ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
 function DemoPage() {
   const [vKey, setVKey] = useState("salon");
   const v = VERTICAL_BY_KEY[vKey]!;
@@ -625,7 +653,8 @@ function DemoPage() {
 
   // --------------------------------------------------------------- chat ----
 
-  const TelegramCard = ({ tall }: { tall?: boolean }) => (
+  // Called, not rendered as {telegramCard()}, for the reason given on Card.
+  const telegramCard = (tall = false) => (
     <div
       className="relative rounded-3xl overflow-hidden border border-white/[0.07]"
       style={{
@@ -805,27 +834,6 @@ function DemoPage() {
           )}
         </button>
       </form>
-    </div>
-  );
-
-  const Card = ({
-    className = "",
-    children,
-    style,
-  }: {
-    className?: string;
-    children: React.ReactNode;
-    style?: CSSProperties;
-  }) => (
-    <div
-      style={{
-        background:
-          "linear-gradient(180deg, rgba(255,255,255,0.03), transparent 40%), rgba(255,255,255,0.025)",
-        ...style,
-      }}
-      className={`rounded-3xl border border-white/[0.07] ${className}`}
-    >
-      {children}
     </div>
   );
 
@@ -1515,7 +1523,7 @@ function DemoPage() {
                   </div>
                 </Card>
 
-                <TelegramCard />
+                {telegramCard()}
               </>
             )}
 
@@ -2194,7 +2202,7 @@ function DemoPage() {
                     @{v.slug}_bot
                   </span>
                 </Card>
-                <TelegramCard tall />
+                {telegramCard(true)}
               </>
             )}
 
