@@ -1,3 +1,4 @@
+import { CV_PROFILE } from "@/data/cv";
 import { useState } from "react";
 import { sendContactMessage } from "@/lib/api/contact";
 import { Arrow } from "@/components/editorial/icons";
@@ -150,6 +151,17 @@ export function Contact() {
                   rel="noreferrer"
                 >
                   @xojasoipov <Arrow direction="upRight" size="0.85em" />
+                </a>
+              </li>
+              <li>
+                <span>LinkedIn</span>
+                <a
+                  href={`https://www.${CV_PROFILE.linkedin}/`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Saidburxon Xojasoipov&nbsp;
+                  <Arrow direction="upRight" size="0.85em" />
                 </a>
               </li>
               <li>

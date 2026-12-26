@@ -10,12 +10,19 @@ import { Reveal, Rise } from "./Reveal";
  *
  * `from` is the entry price from the project's own `pricing`, shortened.
  */
-const TILES: { id: string; line: string; from?: string; wide?: boolean }[] = [
+const TILES: {
+  id: string;
+  line: string;
+  from?: string;
+  wide?: boolean;
+  beside?: boolean;
+}[] = [
   {
     id: "prime-os",
     line: "Bitta buyruq berasiz, butun ish bajariladi.",
     from: "$49 / oydan",
     wide: true,
+    beside: true,
   },
   {
     id: "hisobim",
@@ -101,6 +108,7 @@ export function Showcase() {
                 i={i % 2}
                 className="hx-tile"
                 data-wide={tile.wide || undefined}
+                data-beside={tile.beside || undefined}
               >
                 <div className="hx-tile-media">
                   <Media project={project} />

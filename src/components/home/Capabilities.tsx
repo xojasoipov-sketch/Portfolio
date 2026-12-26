@@ -1,26 +1,27 @@
-import smmShot from "@/assets/capabilities/smm.webp";
+import videoShot from "@/assets/capabilities/prime-video.webp";
 import dayShot from "@/assets/capabilities/kun.webp";
 import flowShot from "@/assets/capabilities/ssenariy.webp";
 import { Reveal, Rise } from "./Reveal";
 
 /**
  * What the shipped systems already do for a business, each shown with a
- * screen from the product that does it: DLI Shop's AI SMM admin, and the
- * worked examples on primeos.uz (their figures are samples). Copy stays in the owner's spoken Uzbek, no invented numbers.
+ * screen from the product that does it: PRIME's own SMM panel with sample
+ * rows, and the worked examples on primeos.uz (their figures are samples).
+ * Copy stays in the owner's spoken Uzbek, no invented numbers.
  */
 const CAPABILITIES = [
   {
     no: "01",
-    name: "Instagram va YouTube avtomatlashtirish",
-    note: "Post va Reels matni o'zi yoziladi, 5 kundan 30 kungacha kontent reja tuziladi. Siz tasdiqlaganingizdan keyin joylanadi.",
-    from: "DLI Shop AI SMM, PRIME",
-    shot: smmShot,
-    alt: "DLI Shop AI SMM: kontent yaratish, kontent strategiyasi va kalendar ekranlari",
+    name: "Video va Reels: tayyorlash va joylash",
+    note: "PRIME kompaniyangiz uchun video va Reels tayyorlaydi: ssenariy, ovoz, montaj. Siz «ha» deysiz, Instagram va YouTube'ga o'zi joylaydi.",
+    from: "PRIME",
+    shot: videoShot,
+    alt: "PRIME SMM paneli: tayyor video Instagram Reels va YouTube'ga joylash uchun tasdiq kutyapti",
   },
   {
     no: "02",
     name: "Biznesingizni tizimlashtirish",
-    note: "Kun rejasi, mijozga javob va hisob-faktura PRIME'da. O'quvchi, davomat va to'lovlar SadiPrime'da. Kirim, chiqim va qarzlar HISOBIM'da.",
+    note: "PRIME shaxsiy yordamchingiz: kun rejasi, mijozga javob, hisob-faktura. O'quvchi, davomat va to'lovlar SadiPrime'da. Kirim, chiqim va qarzlar HISOBIM'da.",
     from: "PRIME, SadiPrime, HISOBIM",
     shot: dayShot,
     alt: "PRIME: ertalabdan kechgacha siz o'rningizda ishlaydi",
