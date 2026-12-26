@@ -1,11 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Header } from "@/components/home/Header";
 import { Hero } from "@/components/home/Hero";
-import { Manifest } from "@/components/home/Manifest";
-import { Process } from "@/components/home/Process";
-import { Drift } from "@/components/home/Drift";
+import { Showcase } from "@/components/home/Showcase";
 import { Facts } from "@/components/home/Facts";
-import { Services } from "@/components/home/Services";
+import { Certificates } from "@/components/home/Certificates";
 import { Work } from "@/components/home/Work";
 import { Capabilities } from "@/components/home/Capabilities";
 import { About } from "@/components/home/About";
@@ -13,9 +11,9 @@ import { Contact } from "@/components/home/Contact";
 import { Footer } from "@/components/home/Footer";
 import { Testimonials } from "@/components/editorial/Testimonials";
 
-const TITLE = "Saidburxon Xojasoipov | Full-stack Developer & AI Builder";
+const TITLE = "Saidburxon Xojasoipov | AI master, AI injener";
 const DESCRIPTION =
-  "Saidburxon Xojasoipov, full-stack dasturchi va AI-yechimlar mutaxassisi. Web, AI tizimlar, SaaS mahsulotlar va biznes avtomatlashtirish.";
+  "Saidburxon Xojasoipov, AI master, AI injener. Web, AI tizimlar, SaaS mahsulotlar va biznes avtomatlashtirish.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -32,19 +30,17 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  // The page is built like one of the owner's reels (uslub.md): a hook on
-  // the visitor's pain, trust (who, how, what), one night "turn" into real
-  // projects, then a single call to action. Paper, ink and one red accent;
-  // only the projects scene goes to night. Styles live in src/home.css.
+  // Pictures first: the owner asked for a page people look at rather than
+  // read. A hook, then the products as video and large screens, the
+  // certificates, the night scene with the full project ring, and a single
+  // call to action. Styles live in src/home.css.
   return (
     <main className="hx">
       <Header />
       <Hero />
-      <Manifest />
-      <Process />
-      <Drift />
+      <Showcase />
       <Facts />
-      <Services />
+      <Certificates />
       <Work />
       <Capabilities />
       <About />

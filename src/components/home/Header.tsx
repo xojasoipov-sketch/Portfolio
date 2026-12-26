@@ -6,9 +6,9 @@ import { Arrow } from "@/components/editorial/icons";
 // Hash links go through the home route, so the same header would still
 // land on the right section if it were mounted on another page.
 const LINKS: { hash: string; label: string }[] = [
-  { hash: "process", label: "Jarayon" },
-  { hash: "services", label: "Xizmatlar" },
-  { hash: "work", label: "Ishlar" },
+  { hash: "loyihalar", label: "Loyihalar" },
+  { hash: "sertifikatlar", label: "Sertifikatlar" },
+  { hash: "imkoniyatlar", label: "Imkoniyatlar" },
   { hash: "about", label: "Men haqimda" },
   { hash: "contact", label: "Aloqa" },
 ];

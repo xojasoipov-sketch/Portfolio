@@ -1,5 +1,8 @@
 /**
- * Regenerates public/Saidburxon-Xojasoipov-CV.pdf from the live /cv route.
+ * Regenerates the two CV documents in public/:
+ *   Saidburxon-Xojasoipov-CV.pdf     the designed one, from the live /cv route
+ *   Saidburxon-Xojasoipov-CV-EN.pdf  the plain English one, from cv-en.html
+ *                                    (keep its facts in step with src/data/cv.ts)
  *
  * The PDF is committed rather than built in CI because Playwright is not a
  * project dependency and the GitHub Pages workflow has no browser step. CV
@@ -16,6 +19,8 @@
 import { chromium } from "playwright-core";
 
 const URL = process.env.CV_URL ?? "http://127.0.0.1:3179/cv";
+const EN_SOURCE = new globalThis.URL("./cv-en.html", import.meta.url).href;
+const EN_OUT = "public/Saidburxon-Xojasoipov-CV-EN.pdf";
 const OUT = "public/Saidburxon-Xojasoipov-CV.pdf";
 const CHROME =
   process.env.CHROME_PATH ??
@@ -34,5 +39,12 @@ await page.pdf({
   printBackground: true,
   margin: { top: "14mm", bottom: "14mm", left: "13mm", right: "13mm" },
 });
+await page.goto(EN_SOURCE);
+await page.pdf({
+  path: EN_OUT,
+  format: "A4",
+  tagged: true,
+  margin: { top: "11mm", bottom: "10mm", left: "16mm", right: "16mm" },
+});
 await browser.close();
-console.log(`wrote ${OUT}`);
+console.log(`wrote ${OUT} and ${EN_OUT}`);

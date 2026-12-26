@@ -730,206 +730,300 @@ body {
 }
 
 .cv-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: clamp(1rem, 4vw, 3rem);
-  flex-wrap: wrap;
-  padding-bottom: clamp(1.25rem, 3vw, 2rem);
-  border-bottom: 2px solid var(--ed-black);
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: center;
+}
+.cv-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 30%;
+  border-radius: 1.25rem;
+  background: var(--ed-gray-sf);
+  filter: grayscale(1) contrast(1.08);
 }
 .cv-name {
-  font-size: clamp(2.25rem, 7vw, 4rem);
   margin: 0;
-  line-height: 0.88;
+  font-size: clamp(2.25rem, 6vw, 3.75rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
 }
 .cv-role {
   margin: 0.9rem 0 0;
-  color: var(--ed-gray-tx);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.cv-founder {
+  margin: 0.15rem 0 0;
+  color: var(--ed-red);
+  font-weight: 600;
+}
+.cv-summary {
+  margin: 1rem 0 0;
+  max-width: 34rem;
+  line-height: 1.6;
 }
 .cv-contact {
-  list-style: none;
-  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  margin: 1.25rem 0 0;
   padding: 0;
-  text-align: right;
-  font-size: 0.9rem;
-  line-height: 1.75;
+  list-style: none;
+  font-size: 0.92rem;
 }
 .cv-contact a {
   color: inherit;
-  text-decoration: none;
-  border-bottom: 1px solid rgba(5, 5, 5, 0.25);
+  text-underline-offset: 0.25em;
+  text-decoration-color: rgba(5, 5, 5, 0.3);
 }
-.cv-section {
+.cv-facts {
+  grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: 9rem 1fr;
-  gap: clamp(1rem, 3vw, 2rem);
-  padding: clamp(1.4rem, 3.5vw, 2.2rem) 0;
-  border-bottom: 1px solid rgba(5, 5, 5, 0.12);
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0 1rem;
+  margin: 0;
+  border-block: 1px solid rgba(5, 5, 5, 0.14);
 }
-.cv-section:last-of-type {
-  border-bottom: 0;
-}
-.cv-section-head {
+.cv-facts div {
   display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
+  flex-direction: column-reverse;
+  padding: 1rem 0;
 }
-.cv-num {
-  color: var(--ed-red);
-  margin: 0;
-}
-.cv-section-title {
-  margin: 0;
-  font-weight: 600;
-}
-
-.cv-summary {
-  margin: 0;
-  font-size: 1rem;
-  line-height: 1.7;
-  max-width: 40rem;
-}
-
-.cv-highlights {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.85rem;
-}
-.cv-highlights li {
-  display: grid;
-  gap: 0.15rem;
-}
-.cv-highlights strong {
-  font-weight: 700;
-  font-size: 0.95rem;
-}
-.cv-highlights span {
+.cv-facts dt {
   font-size: 0.9rem;
-  line-height: 1.6;
   color: var(--ed-gray-tx);
 }
+.cv-facts dd {
+  margin: 0;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
 
+.cv-section {
+  margin-top: clamp(2.25rem, 5vw, 3.5rem);
+}
+.cv-section-title {
+  margin: 0 0 1.25rem;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
 .cv-projects {
-  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.25rem 1.5rem;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: 1.4rem;
+  list-style: none;
 }
 .cv-project {
   break-inside: avoid;
-  page-break-inside: avoid;
 }
-.cv-project-head {
-  display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
-  flex-wrap: wrap;
+.cv-project > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 0.9rem;
 }
 .cv-project-title {
-  margin: 0;
-  font-size: 1.15rem;
+  margin: 0.9rem 0 0;
+  font-size: 1.25rem;
   font-weight: 800;
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
+  letter-spacing: -0.03em;
 }
-.cv-project-cat {
-  margin: 0;
+.cv-project-role {
+  margin: 0.1rem 0 0;
+  font-weight: 600;
   color: var(--ed-red);
 }
-.cv-project-summary {
-  margin: 0.4rem 0 0;
-  font-size: 0.92rem;
-  line-height: 1.65;
-}
-.cv-project-foot {
+.cv-metric {
   display: flex;
-  justify-content: space-between;
-  gap: 1rem;
   flex-wrap: wrap;
-  margin-top: 0.45rem;
-  font-size: 0.78rem;
+  align-items: baseline;
+  gap: 0 0.4rem;
+  margin: 0.55rem 0 0;
+  font-size: 0.92rem;
+}
+.cv-metric strong {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+.cv-metric span {
+  margin-left: auto;
+  font-size: 0.85rem;
+  color: var(--ed-gray-tx);
+}
+.cv-teach {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.75rem 1.5rem;
+  padding: 1.25rem 1.5rem 1.4rem;
+  border: 1px solid rgba(5, 5, 5, 0.14);
+  border-radius: 1.1rem;
+  break-inside: avoid;
+}
+.cv-teach .cv-project-title {
+  margin-top: 0;
+}
+.cv-points {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.6rem 0 0;
+  padding: 0 0 0 1.1rem;
+  list-style: disc;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+.cv-points li::marker {
+  color: var(--ed-red);
+}
+.cv-project-tech {
+  margin: 0.6rem 0 0;
+  font-size: 0.85rem;
   color: var(--ed-gray-tx);
 }
 .cv-project-link {
-  white-space: nowrap;
-}
-
-.cv-skills {
-  margin: 0;
-  display: grid;
-  gap: 0.6rem;
-}
-.cv-skill-row {
-  display: grid;
-  grid-template-columns: 10rem 1fr;
-  gap: 0.75rem;
-  align-items: baseline;
-}
-.cv-skill-row dt {
-  margin: 0;
-  color: var(--ed-gray-tx);
-}
-.cv-skill-row dd {
-  margin: 0;
+  display: inline-block;
+  margin-top: 0.35rem;
   font-size: 0.9rem;
-  line-height: 1.6;
+  font-weight: 600;
+  color: inherit;
+  text-underline-offset: 0.25em;
 }
-
-.cv-services {
-  list-style: none;
+.cv-certs {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.75rem;
   margin: 0;
   padding: 0;
+  list-style: none;
+}
+.cv-certs li {
+  grid-column: span 2;
+  break-inside: avoid;
+}
+.cv-certs li:nth-child(n + 4) {
+  grid-column: span 3;
+}
+.cv-certs a {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: 0.45rem 1.5rem;
+  align-content: space-between;
+  gap: 1.25rem;
+  height: 100%;
+  padding: 1rem;
+  border-radius: 0.9rem;
+  background: #d97757;
+  color: #191512;
+  text-decoration: none;
+}
+.cv-certs a[data-issuer="OpenAI"] {
+  background: #4f46d8;
+  color: #ffffff;
+}
+.cv-certs strong {
+  font-size: 1.1rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.cv-certs span {
+  font-size: 0.85rem;
+}
+.cv-skills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem 1.5rem;
+  margin: 0;
+}
+.cv-skills > div {
+  break-inside: avoid;
+}
+.cv-skills dt {
+  font-weight: 700;
+}
+.cv-skills dd {
+  margin: 0.2rem 0 0;
   font-size: 0.92rem;
-}
-.cv-services li::before {
-  content: "—";
-  color: var(--ed-red);
-  margin-right: 0.5rem;
-}
-
-.cv-foot {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-  margin-top: clamp(1.25rem, 3vw, 2rem);
-  padding-top: 1rem;
-  border-top: 2px solid var(--ed-black);
-}
-.cv-foot-dim {
+  line-height: 1.5;
   color: var(--ed-gray-tx);
 }
 
-@media (max-width: 760px) {
-  .cv-section {
-    grid-template-columns: 1fr;
-    gap: 0.75rem;
+@media (max-width: 640px) {
+  .cv-head,
+  .cv-projects {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .cv-section-head {
-    flex-direction: row;
-    align-items: baseline;
-    gap: 0.75rem;
+  .cv-photo {
+    max-width: 15rem;
   }
-  .cv-contact {
-    text-align: left;
+  .cv-certs li,
+  .cv-certs li:nth-child(n + 4) {
+    grid-column: 1 / -1;
   }
-  .cv-skill-row {
-    grid-template-columns: 1fr;
-    gap: 0.2rem;
+  .cv-skills {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Strip shown by Telegram on a computer (DesktopBar.tsx). Fixed headers and
+   page tops move down by --desk-bar, so it never covers anything. */
+.desk-bar {
+  display: none;
+}
+@media (max-width: 699px) {
+  html[data-desk-bar] {
+    --desk-bar: 2.75rem;
+  }
+  /* The home page adds --desk-bar to its own top inset. */
+  html[data-desk-bar] body:not(:has(.hx)) {
+    padding-top: var(--desk-bar);
+  }
+  .desk-bar {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 70;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: var(--desk-bar);
+    border: 0;
+    background: #111111;
+    color: #f6f5f2;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .desk-bar:hover {
+    background: #b3121e;
+  }
+  .desk-bar:focus-visible {
+    outline: 2px solid #f6f5f2;
+    outline-offset: -4px;
   }
 }
 
 @media print {
+  .desk-bar,
+  .hx-sound {
+    display: none !important;
+  }
   @page {
     size: A4;
-    margin: 14mm 13mm;
+    margin: 12mm;
   }
   html,
   body,
@@ -946,38 +1040,53 @@ body {
     box-shadow: none;
     padding: 0;
     background: #ffffff;
+    font-size: 10.5pt;
+  }
+  .cv-page img,
+  .cv-certs a {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
   /* Controls are screen affordances; they must not print into the PDF. */
   .cv-toolbar {
     display: none !important;
   }
-  /* Sections must be allowed to flow across a page break: "Tanlangan
-     loyihalar" is taller than the space left on page 1, so forcing the whole
-     section to stay together pushed it wholesale onto page 2 and left the
-     first page half empty (a 3-page CV out of 2 pages of content). Only the
-     individual entries are kept intact -- see .cv-project. */
-  .cv-section {
-    padding: 0.8rem 0;
-  }
-  /* Never orphan a section heading at the foot of a page. */
-  .cv-section-head {
-    break-after: avoid;
-    page-break-after: avoid;
-  }
-  .cv-highlights li,
-  .cv-skill-row {
-    break-inside: avoid;
-    page-break-inside: avoid;
+  .cv-head {
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: 1.25rem 1.75rem;
   }
   .cv-name {
     font-size: 2.6rem;
   }
-  .cv-contact a {
-    border-bottom: 0;
+  .cv-summary {
+    margin-top: 0.7rem;
   }
-  a {
-    color: inherit;
-    text-decoration: none;
+  .cv-facts div {
+    padding: 0.5rem 0;
+  }
+  .cv-facts dd {
+    font-size: 1.6rem;
+  }
+  .cv-section {
+    margin-top: 1.4rem;
+  }
+  .cv-section-title {
+    margin-bottom: 0.75rem;
+    break-after: avoid;
+  }
+  .cv-projects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .cv-certs li {
+    grid-column: span 2;
+  }
+  .cv-certs li:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .cv-skills {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.8rem 1.25rem;
   }
 }
 

@@ -1,6 +1,10 @@
 /**
  * CV content.
  *
+ * Counts (tests, migrations, endpoints, tables) and the start months were read
+ * from the projects' own repositories on 2026-12-26 and rounded down; the
+ * start month is the first commit. Recount before raising any of them.
+ *
  * Every fact here traces back to something already published on this site or
  * in the bot's approved knowledge base (src/data/projects.ts,
  * bot/src/ai/knowledgeData.ts). Nothing is invented: there is deliberately no
@@ -12,124 +16,125 @@
 
 export const CV_PROFILE = {
   name: "Saidburxon Xojasoipov",
-  title: "Full-stack Developer & AI Solutions Developer",
+  title: "AI master, AI injener",
+  founder: "PRIME OS va HISOBIM asoschisi",
   location: "Toshkent, O'zbekiston",
   email: "xojasoipov@gmail.com",
+  phone: "+998 88 555 66 04",
   telegram: "@xojasoipov",
+  linkedin: "linkedin.com/in/saidburxon-xojasoipov-411991432",
   // No web address on purpose. The only host this site currently has is the
   // code-hosting URL, which carries the owner's account name -- that name is
   // closed information the bot is explicitly instructed never to reveal
   // (bot/src/ai/systemPrompt.ts), so printing it on the CV would be the site
   // leaking what the bot guards. Restore a `site` field once a neutral domain exists.
   summary:
-    "To'liq stack dasturchi — frontend, backend va mobil. Asosiy yo'nalish: sun'iy intellekt bilan integratsiya qilingan tizimlar — AI mijozlarga xizmat botlari, ko'p-provayderli AI infratuzilma, avtomatlashtirilgan SMM tizimlari va CRM'lar. Ishning yadrosi — avval chuqur audit, keyin aniq yechim.",
+    "AI agentlar, CRM, Telegram ilovalar va avtomatlashtirish tizimlarini g'oyadan ishga tushirishgacha o'zim quraman. Kodni avtomat testlar bilan tekshiraman va Claude bilan ilova qurishni o'rgataman.",
 } as const;
 
-export interface CvHighlight {
-  label: string;
-  detail: string;
-}
-
-/** What differentiates the work — mirrors the site's DIFFERENTIATORS. */
-export const CV_HIGHLIGHTS: CvHighlight[] = [
-  {
-    label: "To'liq qamrov",
-    detail:
-      "Sayt, mobil ilova, Telegram bot/mini-app, AI integratsiya va CRM — bitta qo'ldan, izchil arxitektura bilan.",
-  },
-  {
-    label: "Tezkor yetkazib berish",
-    detail:
-      "AI-quvvatli ishlab chiqish jarayoni tufayli birinchi ishlaydigan natija odatda 3–7 kun ichida ko'rinadi.",
-  },
-  {
-    label: "Audit-birinchi yondashuv",
-    detail:
-      "Pul sarflashdan oldin nima va nega buzilganini ko'rsatadi, keyingina yechim taklif qiladi.",
-  },
-  {
-    label: "Xavfsizlik va brend nazorati",
-    detail:
-      "Klon botlar, eskirgan kanallar va domen xavflarini aniqlash — ishning ajralmas qismi.",
-  },
-];
-
 export interface CvProject {
+  /** Matches Project.id in projects.ts, which owns the picture and tech. */
+  id: string;
   title: string;
-  category: string;
-  summary: string;
-  tech: string[];
+  role: string;
+  /** First commit in the project's repository. */
+  since: string;
+  /** The strongest countable fact, printed large. */
+  metric: { value: string; label: string };
+  points: string[];
   link?: string;
 }
 
-/** Selected work — the same projects the site shows, condensed. */
+/** Selected work: the same projects the site shows, condensed. */
 export const CV_PROJECTS: CvProject[] = [
   {
-    title: "SadiPrime",
-    category: "AI SaaS / Education",
-    summary:
-      "O'quv markazlari uchun ko'p-tenantli boshqaruv platformasi: o'qituvchilar, guruhlar, davomat, to'lov davrlari va obunalar. Ishlab turgan mahsulot.",
-    tech: [
-      "TanStack Start",
-      "TypeScript",
-      "PostgreSQL",
-      "Cloudflare",
-      "Docker",
+    id: "prime-os",
+    title: "PRIME OS",
+    role: "O'zbek tilidagi AI operatsion tizim",
+    since: "2026-yil oktabr",
+    metric: { value: "3 400+", label: "avtomat test" },
+    points: [
+      "Bitta buyruqni rejalaydi, 25+ agent bilan bajaradi, natijani tekshiradi",
+      "O'zbek, rus va ingliz tilida, ovoz bilan ishlaydi",
+      "Muhim amaldan oldin tasdiq so'raydi, har amal jurnalga yoziladi",
     ],
-    link: "sadiprime-tizim.uz",
+    link: "primeos.uz",
   },
   {
-    title: "DLI Shop",
-    category: "E-Commerce",
-    summary:
-      "To'liq e-commerce platformasi va unga ulangan Telegram do'koni: katalog, filtrlar, JWT autentifikatsiya, ko'p tilli interfeys va admin dashboard.",
-    tech: ["React", "FastAPI", "MongoDB", "Telegram Mini App", "JWT", "i18n"],
-    link: "t.me/Dli_shinebot",
-  },
-  {
-    title: "Hisobim",
-    category: "AI Moliya / Telegram",
-    summary:
-      "O'zbekcha ovozli xabardan tranzaksiyalarni ajratib oluvchi Telegram buxgalter va Mini App. AI faqat gapni strukturaga soladi; balans, foyda va valyuta hisobini backend bilan PostgreSQL deterministik sanaydi. Qarzlar, tabiiy tilda tuzatish va audit jurnali bilan.",
-    tech: [
-      "TypeScript",
-      "Hono",
-      "grammY",
-      "Supabase PostgreSQL",
-      "React",
-      "Whisper STT",
+    id: "hisobim",
+    title: "HISOBIM AI",
+    role: "Telegram'dagi AI buxgalter",
+    since: "2026-yil oktabr",
+    metric: { value: "190+", label: "avtomat test" },
+    points: [
+      "Ovozli xabardan kirim, chiqim va qarzlarni ajratadi",
+      "Hisobni AI emas, backend va PostgreSQL aniq sanaydi",
+      "Har o'zgarish CI'da 5 tekshiruvdan o'tadi: tip, lint, test, build, xavfsizlik",
     ],
     link: "hisobimai.uz",
   },
   {
-    title: "Sahna Studio",
-    category: "Chrome kengaytma / AI video",
-    summary:
-      "Google Flow uchun yon panel: promptlarni navbatga qo'yib ishlatish, XLSX'dan import, chiqmagan sahnani avtomatik qayta yuborish, prompt ustaxonasi va ovoz bilan boshqaruv. Kalit va promptlar foydalanuvchi qurilmasida qoladi.",
-    tech: [
-      "Chrome MV3",
-      "Side Panel API",
-      "JavaScript",
-      "Service Worker",
-      "Web Speech API",
+    id: "sadiprime",
+    title: "SadiPrime",
+    role: "O'quv markazlari uchun CRM",
+    since: "2026-yil iyul",
+    metric: { value: "47", label: "API endpoint" },
+    points: [
+      "O'qituvchi, guruh, o'quvchi, davomat va to'lovlar bir joyda",
+      "Ko'p markazli tizim: har markaz ma'lumoti alohida",
+      "12 jadvalli baza, obunalar uchun super-admin paneli",
     ],
-    // Not on the Chrome Web Store yet, so there is no address to print.
+    link: "sadiprime-tizim.uz",
   },
   {
-    title: "PRIME OS",
-    category: "AI operatsion tizim",
-    summary:
-      "Kompyuterda ishlaydigan AI operatsion tizim: bitta buyruqni rejalaydi, 25+ agent bilan bajaradi va natijani tekshiradi. O'zbek, rus va ingliz tilida, ovoz bilan; muhim amallardan oldin tasdiq so'raydi va har amalni jurnalga yozadi.",
-    tech: [
-      "Python",
-      "JavaScript",
-      "Claude / Gemini",
-      "Chrome Extension",
-      "Telegram",
+    id: "dli",
+    title: "DLI Shop",
+    role: "Telegram ichidagi do'kon",
+    since: "2026-yil iyul",
+    metric: { value: "14", label: "baza migratsiyasi" },
+    points: [
+      "Katalog, filtr, tayyor looklar, savat va buyurtma",
+      "Buyurtma va to'lov cheki operator botga keladi",
+      "AI SMM admin: post, Reels matni va kontent reja",
     ],
-    link: "primeos.uz",
+    link: "t.me/Dli_shinebot",
+  },
+  {
+    id: "sahna-studio",
+    title: "Sahna Studio",
+    role: "Google Flow uchun Chrome kengaytma",
+    since: "2026-yil oktabr",
+    metric: { value: "3", label: "AI provayder ulangan" },
+    points: [
+      "Video promptlarni navbat bilan o'zi yuboradi",
+      "Chiqmagan sahnani avtomatik qayta yuboradi",
+    ],
+  },
+  {
+    id: "portfolio",
+    title: "Portfolio va kurs",
+    role: "Sayt, AI bot va kurs mini-ilovasi",
+    since: "2026-yil avgust",
+    metric: { value: "80+", label: "avtomat test" },
+    points: [
+      "Mijozga javob beradigan Telegram bot",
+      "To'lov cheki egasi tasdig'idan keyin darslarni ochadi",
+    ],
+    link: "t.me/Xojasoipovbot",
   },
 ];
+
+/** The course that runs inside the bot (public/kurs). */
+export const CV_TEACHING = {
+  title: "Claude bilan bot va sayt",
+  role: "Kurs muallifi",
+  points: [
+    "8 dars: kod yozmasdan sahifa va Telegram bot qurish",
+    "Video darslar va PDF qo'llanmalar, birinchi 3 dars bepul",
+    "Kurs uchun alohida ilova: darslar, to'lov va tasdiqlash bot ichida",
+  ],
+  link: "t.me/Xojasoipovbot",
+} as const;
 
 export interface CvSkillGroup {
   group: string;
@@ -166,14 +171,4 @@ export const CV_SKILLS: CvSkillGroup[] = [
     group: "Telegram",
     items: ["Bot API", "Mini App", "Webhook arxitektura", "grammY"],
   },
-];
-
-/** Service directions offered — matches /xizmatlar. */
-export const CV_SERVICES: string[] = [
-  "Audit va strategiya",
-  "Veb va marketplace",
-  "Mobil va Telegram bot ekotizimi",
-  "AI integratsiyasi",
-  "CRM va ichki tizimlar",
-  "Doimiy texnik hamkorlik",
 ];

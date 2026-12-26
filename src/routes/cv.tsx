@@ -1,17 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  CV_HIGHLIGHTS,
-  CV_PROFILE,
-  CV_PROJECTS,
-  CV_SERVICES,
-  CV_SKILLS,
-} from "@/data/cv";
+import { CV_PROFILE, CV_PROJECTS, CV_SKILLS, CV_TEACHING } from "@/data/cv";
+import { CERTIFICATES } from "@/data/certificates";
+import { PROJECTS } from "@/data/projects";
+import { CLOSEUP } from "@/components/home/media";
 import { Arrow } from "@/components/editorial/icons";
 import { asset } from "@/lib/asset";
 
 const TITLE = "CV — Saidburxon Xojasoipov";
 const DESCRIPTION =
-  "Saidburxon Xojasoipov — full-stack dasturchi va AI-yechimlar mutaxassisi. Tanlangan loyihalar, texnologiyalar va xizmat yo'nalishlari.";
+  "Saidburxon Xojasoipov — AI master, AI injener. Tanlangan loyihalar, texnologiyalar va xizmat yo'nalishlari.";
 
 export const Route = createFileRoute("/cv")({
   head: () => ({
@@ -31,18 +28,18 @@ function Cv() {
       <div className="cv-sheet">
         <TopBar />
         <Header />
-        <Summary />
-        <Highlights />
         <Projects />
+        <Teaching />
+        <Certificates />
         <Skills />
-        <Services />
-        <Foot />
       </div>
     </main>
   );
 }
 
 const CV_PDF = asset("Saidburxon-Xojasoipov-CV.pdf");
+/** One plain column in English, for recruiters' parsing systems (ATS). */
+const CV_PDF_EN = asset("Saidburxon-Xojasoipov-CV-EN.pdf");
 
 /** Screen-only controls; hidden when printing or saving to PDF. */
 function TopBar() {
@@ -58,6 +55,9 @@ function TopBar() {
         <button type="button" className="ed-btn" onClick={() => window.print()}>
           Chop etish
         </button>
+        <a className="ed-btn" href={CV_PDF_EN} download>
+          English / ATS
+        </a>
         <a
           className="ed-btn"
           href={CV_PDF}
@@ -75,90 +75,154 @@ function TopBar() {
   );
 }
 
+const FACTS = [
+  { value: PROJECTS.length, label: "loyiha" },
+  { value: CERTIFICATES.length, label: "sertifikat" },
+  { value: "3 600+", label: "avtomat test yozilgan" },
+  { value: "8", label: "darslik mualliflik kursi" },
+];
+
 function Header() {
   return (
     <header className="cv-head">
-      <div>
-        <h1 className="ed-display cv-name">
-          Saidburxon
-          <br />
-          <span style={{ color: "var(--ed-red)" }}>Xojasoipov</span>
-        </h1>
-        <p className="ed-label cv-role">{CV_PROFILE.title}</p>
+      <img
+        className="cv-photo"
+        src={CLOSEUP}
+        alt={CV_PROFILE.name}
+        width={932}
+        height={1165}
+      />
+      <div className="cv-intro">
+        <h1 className="cv-name">{CV_PROFILE.name}</h1>
+        <p className="cv-role">{CV_PROFILE.title}</p>
+        <p className="cv-founder">{CV_PROFILE.founder}</p>
+        <p className="cv-summary">{CV_PROFILE.summary}</p>
+        <ul className="cv-contact">
+          <li>
+            <a href={`tel:${CV_PROFILE.phone.replace(/\s/g, "")}`}>
+              {CV_PROFILE.phone}
+            </a>
+          </li>
+          <li>
+            <a href={`https://t.me/${CV_PROFILE.telegram.replace(/^@/, "")}`}>
+              {CV_PROFILE.telegram}
+            </a>
+          </li>
+          <li>
+            <a href={`mailto:${CV_PROFILE.email}`}>{CV_PROFILE.email}</a>
+          </li>
+          <li>
+            <a href={`https://www.${CV_PROFILE.linkedin}/`}>
+              {CV_PROFILE.linkedin}
+            </a>
+          </li>
+          <li>{CV_PROFILE.location}</li>
+        </ul>
       </div>
-      <ul className="cv-contact">
-        <li>{CV_PROFILE.location}</li>
-        <li>
-          <a href={`mailto:${CV_PROFILE.email}`}>{CV_PROFILE.email}</a>
-        </li>
-        <li>
-          <a href={`https://t.me/${CV_PROFILE.telegram.replace(/^@/, "")}`}>
-            {CV_PROFILE.telegram}
-          </a>
-        </li>
-      </ul>
+      <dl className="cv-facts">
+        {FACTS.map((f) => (
+          <div key={f.label}>
+            <dt>{f.label}</dt>
+            <dd>{f.value}</dd>
+          </div>
+        ))}
+      </dl>
     </header>
   );
 }
 
 function Section({
-  num,
   title,
   children,
 }: {
-  num: string;
   title: string;
   children: React.ReactNode;
 }) {
   return (
     <section className="cv-section">
-      <div className="cv-section-head">
-        <span className="ed-label cv-num">{num}</span>
-        <h2 className="ed-label cv-section-title">{title}</h2>
-      </div>
-      <div className="cv-section-body">{children}</div>
+      <h2 className="cv-section-title">{title}</h2>
+      {children}
     </section>
-  );
-}
-
-function Summary() {
-  return (
-    <Section num="01" title="Profil">
-      <p className="cv-summary">{CV_PROFILE.summary}</p>
-    </Section>
-  );
-}
-
-function Highlights() {
-  return (
-    <Section num="02" title="Kuchli tomonlar">
-      <ul className="cv-highlights">
-        {CV_HIGHLIGHTS.map((h) => (
-          <li key={h.label}>
-            <strong>{h.label}</strong>
-            <span>{h.detail}</span>
-          </li>
-        ))}
-      </ul>
-    </Section>
   );
 }
 
 function Projects() {
   return (
-    <Section num="03" title="Tanlangan loyihalar">
+    <Section title="Loyihalar">
       <ul className="cv-projects">
-        {CV_PROJECTS.map((p) => (
-          <li key={p.title} className="cv-project">
-            <div className="cv-project-head">
-              <h3 className="cv-project-title">{p.title}</h3>
-              <span className="ed-label cv-project-cat">{p.category}</span>
-            </div>
-            <p className="cv-project-summary">{p.summary}</p>
-            <div className="cv-project-foot">
-              <span className="cv-project-tech">{p.tech.join(" · ")}</span>
-              {p.link && <span className="cv-project-link">{p.link}</span>}
-            </div>
+        {CV_PROJECTS.map((item) => {
+          const project = PROJECTS.find((p) => p.id === item.id);
+          return (
+            <li key={item.id} className="cv-project">
+              {project?.shot && (
+                <img
+                  src={project.shot}
+                  alt={`${item.title} ekrani`}
+                  width={1400}
+                  height={788}
+                />
+              )}
+              <h3 className="cv-project-title">{item.title}</h3>
+              <p className="cv-project-role">{item.role}</p>
+              <p className="cv-metric">
+                <strong>{item.metric.value}</strong> {item.metric.label}
+                <span>{item.since}dan</span>
+              </p>
+              <ul className="cv-points">
+                {item.points.map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
+              <p className="cv-project-tech">
+                {project?.tech.slice(0, 5).join(", ")}
+              </p>
+              {item.link && (
+                <a className="cv-project-link" href={`https://${item.link}`}>
+                  {item.link}
+                </a>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </Section>
+  );
+}
+
+function Teaching() {
+  return (
+    <Section title="O'qitish">
+      <div className="cv-teach">
+        <div>
+          <h3 className="cv-project-title">{CV_TEACHING.title}</h3>
+          <p className="cv-project-role">{CV_TEACHING.role}</p>
+          <a className="cv-project-link" href={`https://${CV_TEACHING.link}`}>
+            {CV_TEACHING.link}
+          </a>
+        </div>
+        <ul className="cv-points">
+          {CV_TEACHING.points.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+        </ul>
+      </div>
+    </Section>
+  );
+}
+
+function Certificates() {
+  return (
+    <Section title="Sertifikatlar">
+      <ul className="cv-certs">
+        {CERTIFICATES.map((c) => (
+          <li key={c.id}>
+            <a href={c.url} data-issuer={c.issuer}>
+              <strong>{c.title}</strong>
+              <span>
+                {c.school}, {c.issued.toLowerCase()}
+                {c.expires && ` (${c.expires} gacha)`}
+              </span>
+            </a>
           </li>
         ))}
       </ul>
@@ -168,38 +232,15 @@ function Projects() {
 
 function Skills() {
   return (
-    <Section num="04" title="Texnologiyalar">
+    <Section title="Texnologiyalar">
       <dl className="cv-skills">
         {CV_SKILLS.map((s) => (
-          <div key={s.group} className="cv-skill-row">
-            <dt className="ed-label">{s.group}</dt>
-            <dd>{s.items.join(" · ")}</dd>
+          <div key={s.group}>
+            <dt>{s.group}</dt>
+            <dd>{s.items.join(", ")}</dd>
           </div>
         ))}
       </dl>
     </Section>
-  );
-}
-
-function Services() {
-  return (
-    <Section num="05" title="Xizmat yo'nalishlari">
-      <ul className="cv-services">
-        {CV_SERVICES.map((s) => (
-          <li key={s}>{s}</li>
-        ))}
-      </ul>
-    </Section>
-  );
-}
-
-function Foot() {
-  return (
-    <footer className="cv-foot">
-      <span className="ed-label">Saidburxon Xojasoipov</span>
-      <span className="ed-label cv-foot-dim">
-        To'liq narxlar katalogi: portfolio saytining "Xizmatlar" bo'limida
-      </span>
-    </footer>
   );
 }

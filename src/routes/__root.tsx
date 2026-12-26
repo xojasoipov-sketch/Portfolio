@@ -11,6 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { DesktopBar } from "../components/editorial/DesktopBar";
 import { useTelegramMiniApp } from "../lib/telegram-miniapp";
 import { trackPageview } from "../lib/analytics";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -142,9 +143,9 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 const SITE_ORIGIN = "https://xojasoipov-sketch.github.io";
 const absolute = (path: string) => `${SITE_ORIGIN}${asset(path)}`;
 
-const SITE_TITLE = "Saidburxon Xojasoipov | Full-stack Developer & AI Builder";
+const SITE_TITLE = "Saidburxon Xojasoipov | AI master, AI injener";
 const SITE_DESCRIPTION =
-  "Saidburxon Xojasoipov, full-stack dasturchi va AI-yechimlar mutaxassisi. Web, AI tizimlar, SaaS mahsulotlar va biznes avtomatlashtirish.";
+  "Saidburxon Xojasoipov, AI master, AI injener. Web, AI tizimlar, SaaS mahsulotlar va biznes avtomatlashtirish.";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   {
@@ -167,7 +168,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { property: "og:image:height", content: "630" },
         {
           property: "og:image:alt",
-          content: "Saidburxon Xojasoipov | Full-stack Developer & AI Builder",
+          content: "Saidburxon Xojasoipov | AI master, AI injener",
         },
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: SITE_TITLE },
@@ -200,7 +201,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
                 "@type": "Person",
                 "@id": `${SITE_ORIGIN}${asset("")}#person`,
                 name: "Saidburxon Xojasoipov",
-                jobTitle: "Full-stack Developer & AI Solutions Developer",
+                jobTitle: "AI Engineer & Full-stack Developer",
                 url: absolute(""),
                 image: absolute("og.jpg"),
                 email: "mailto:xojasoipov@gmail.com",
@@ -267,6 +268,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <DesktopBar />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       {/* Fixed to the viewport corner, so it rides above every route without
