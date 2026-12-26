@@ -982,7 +982,7 @@ body {
 .desk-bar {
   display: none;
 }
-@media (max-width: 899px) {
+@media (max-width: 699px) {
   html[data-desk-bar] {
     --desk-bar: 2.75rem;
   }
