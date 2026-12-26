@@ -12,7 +12,7 @@ import { env } from "../config.js";
  * full-screen inside Telegram itself, with no address bar — a `.url()` button
  * was popping the raw host open in Safari/Chrome instead.
  */
-const SITE_ORIGIN = "https://xojasoipov-sketch.github.io/Portfolio";
+const SITE_ORIGIN = "https://xojasoipov.uz";
 const CATALOG_URL = `${SITE_ORIGIN}/xizmatlar`;
 const CV_URL = `${SITE_ORIGIN}/cv`;
 /** The courses are their own mini app, apart from the portfolio (public/kurs). */

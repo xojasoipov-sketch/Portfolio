@@ -20,7 +20,7 @@ import { logger } from "../../utils/logger.ts";
  * written into a message: the portfolio's host must not appear in anything a
  * reader can see. Everything a reader is pointed at goes through the bot.
  */
-const SITE_ORIGIN = "https://xojasoipov-sketch.github.io/Portfolio";
+const SITE_ORIGIN = "https://xojasoipov.uz";
 
 const BOT_HANDLE = "@Xojasoipovbot";
 

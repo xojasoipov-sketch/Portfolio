@@ -54,9 +54,11 @@ jobs:
 
       - name: Build static site
         env:
-          # Pages serves this repo under /Portfolio/, so assets cannot be
-          # root-relative. vite.config.ts reads SITE_BASE.
-          SITE_BASE: /Portfolio/
+          # The site lives at the root of xojasoipov.uz (Settings -> Pages ->
+          # Custom domain; a CNAME file is ignored for Actions deploys).
+          # Without that setting Pages serves it under /Portfolio/ and every
+          # asset 404s, so the two must change together.
+          SITE_BASE: /
         run: bash scripts/build-static.sh
 
       # enablement:true turns Pages on the first time this runs, so the repo

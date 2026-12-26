@@ -17,6 +17,8 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 /** Only these origins may call this endpoint from a browser. */
 const ALLOWED_ORIGINS = new Set([
+  "https://xojasoipov.uz",
+  // The address before the domain; pages cached there still call in.
   "https://xojasoipov-sketch.github.io",
   "http://localhost:3000",
   "http://localhost:5173",

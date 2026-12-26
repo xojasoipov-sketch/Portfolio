@@ -24,9 +24,9 @@ import { verifyInitData } from "./initData.js";
  * buy what lives in the same functions the chat uses.
  */
 
-const ORIGIN = "https://xojasoipov-sketch.github.io";
+/** The site's domain first, then the address it had before the domain. */
+const ORIGINS = ["https://xojasoipov.uz", "https://xojasoipov-sketch.github.io"];
 const HEADERS = {
-  "Access-Control-Allow-Origin": ORIGIN,
   "Access-Control-Allow-Headers": "content-type",
   "Access-Control-Allow-Methods": "POST",
   "Cache-Control": "no-store",
@@ -52,6 +52,14 @@ async function readSmall(req: Request): Promise<string | null> {
 
 /** boot loads the bot's settings; it runs inside the try so that a failed start still answers in words. */
 export async function handleCourseApp(req: Request, boot: () => Promise<unknown> = async () => {}): Promise<Response> {
+  const res = await answer(req, boot);
+  const origin = req.headers.get("Origin") ?? "";
+  res.headers.set("Access-Control-Allow-Origin", ORIGINS.includes(origin) ? origin : ORIGINS[0]!);
+  res.headers.set("Vary", "Origin");
+  return res;
+}
+
+async function answer(req: Request, boot: () => Promise<unknown>): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: HEADERS });
   if (req.method !== "POST") return reply({ error: "POST kerak" }, 405);
   try {
