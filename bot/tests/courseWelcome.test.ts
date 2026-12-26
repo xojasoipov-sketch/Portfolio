@@ -57,11 +57,23 @@ beforeEach(() => {
 });
 
 describe("the way in", () => {
-  it("is the portfolio without the course link, with the courses in the menu", async () => {
-    const log = await start(guest);
-    expect(log).toHaveLength(1);
-    expect(log[0]!.text).toContain("bir gapda yozing");
-    expect(log[0]!.menu.some((b) => b.includes("🎓 Kurs"))).toBe(true);
+  it("is one button to the course app, for the owner too, and the portfolio when that is asked for", async () => {
+    const app = [expect.objectContaining({ text: "📱 Kurs ilovasini ochish", web_app: expect.anything() })];
+    for (const who of [guest, boss]) {
+      const log = await start(who);
+      expect(log).toHaveLength(2);
+      expect(log[0]!.menu).toEqual(["🎓 Kurs", "🚀 Portfolio"]);
+      expect(log[1]!.buttons).toEqual(app);
+    }
+    for (const link of ["portfolio", "website"]) {
+      const last = (await start(guest, link)).at(-1)!;
+      expect(last.text).toContain("bir gapda yozing");
+      expect(last.buttons).not.toEqual(app);
+    }
+    tables.xbot_courses![0]!.published = false;
+    const closed = await start(guest);
+    expect(closed[0]!.menu).toEqual(["🚀 Portfolio"]);
+    expect(closed.at(-1)!.text).toContain("Portfolio");
   });
 
   it("asks ten questions from the course link, then hands over the lessons and keeps the place", async () => {
@@ -112,9 +124,20 @@ describe("one thing to press", () => {
     }
   });
 
-  it("gives course visitors a short menu, and the gift one button even when the course is on sale", async () => {
-    expect((await start(guest, "kurs"))[0]!.menu).toEqual(["🎓 Kurs", "🚀 Portfolio"]);
-    expect((await start(guest))[0]!.menu.length).toBeGreaterThan(2);
+  it("still answers the buttons of older keyboards and their names typed by hand", async () => {
+    const { handleTextMessage } = await import("../src/bot/handlers/message.js");
+    for (const [text, says] of [["👤 Kabinetim", "Kabinetim"], ["kabinet", "Kabinetim"], ["Portfolio.", "Ishlarni ko'rish"], ["📄 CV", "CV"], ["📋 Xizmatlar katalogi", "katalogi"]] as const) {
+      const other = { ...(guest as any), telegram_user_id: 60 }; // its own message allowance
+      const c = chat(other, { message: { text } });
+      await handleTextMessage(c.ctx, other);
+      expect(c.log.at(-1)!.text, text).toContain(says);
+    }
+    const c = chat(boss, { message: { text: "⚙️ Admin panel" } });
+    await handleTextMessage(c.ctx, boss);
+    expect(c.log.length).toBeGreaterThan(0);
+  });
+
+  it("gives the gift one button even when the course is on sale", async () => {
     tables.xbot_courses![0]!.price = "1 so'm";
     tables.xbot_course_lessons![1]!.body = "pullik";
     tables.xbot_bot_config = [{ key: "COURSE_CARD", value: "0000 0000 0000 0000" }];

@@ -7,8 +7,8 @@ import type { Language } from "../db/types.js";
  */
 export const STRINGS = {
   uz: {
-    welcome:
-      "👋 Assalomu alaykum!\nMen Saidburxon Xojasoipovning AI yordamchisiman.\n\nSayt, Telegram bot yoki AI yordamchi kerak bo'lsa, bir gapda yozing. Kerakli narsani so'rab, so'rovingizni Saidburxonga yetkazaman.\n\nIshlarini ko'rish: 🚀 Portfolio\nO'zingiz o'rganish: 🎓 Kurs",
+    welcome: "👋 Assalomu alaykum! Men Saidburxon Xojasoipovning AI yordamchisiman.\n\nSavolingiz bo'lsa, shu yerga yozing.",
+    portfolioPrompt: "🚀 <b>Portfolio</b>\n\nIshlarni ko'rish uchun tugmani bosing. Sizga ham sayt yoki bot kerak bo'lsa, shu yerga bir gapda yozing.",
     welcomeCourse: "👋 Assalomu alaykum! Kursga xush kelibsiz.",
     menuPortfolio: "🚀 Portfolio",
     menuAI: "🤖 AI Assistant",
@@ -59,8 +59,8 @@ export const STRINGS = {
     editPrompt: "Nimani o'zgartirmoqchisiz? Yozib qoldiring — masalan \"budjet 3000 dollar\" yoki \"muddat 1 oy\".",
   },
   en: {
-    welcome:
-      "👋 Hello!\nI'm Saidburxon Xojasoipov's AI assistant.\n\nNeed a website, a Telegram bot or an AI assistant? Describe it in one sentence. I'll ask what's needed and pass your request to Saidburxon.\n\nHis work: 🚀 Portfolio",
+    welcome: "👋 Hello! I'm Saidburxon Xojasoipov's AI assistant.\n\nIf you have a question, write it here.",
+    portfolioPrompt: "🚀 <b>Portfolio</b>\n\nTap the button to see the work. If you need a site or a bot too, describe it here in one sentence.",
     welcomeCourse: "👋 Hello! Welcome to the course (it is in Uzbek).",
     menuPortfolio: "🚀 Portfolio",
     menuAI: "🤖 AI Assistant",

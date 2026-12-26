@@ -27,33 +27,14 @@ export const COURSE_APP_BUTTON = "📱 Kurs ilovasini ochish";
 export const CV_PDF_URL = `${SITE_ORIGIN}/Saidburxon-Xojasoipov-CV.pdf`;
 
 /**
- * `isAdmin` only adds the "⚙️ Admin panel" row -- it never removes anything
- * client-facing, so a revoked admin just loses the row on their next /start
- * (the /admin command and every "adm:"/"admin_*" callback still re-check
- * isAdmin() themselves regardless of what this keyboard shows).
+ * Two ways to go and no more: people new to phones got lost among nine buttons.
+ * What used to be here (cabinet, CV, catalogue...) still answers to its name in
+ * message.ts; the owner's panel opens with /admin.
  */
-export function mainMenuKeyboard(lang: Language, isAdmin = false, courseOpen = false): Keyboard {
+export function mainMenuKeyboard(lang: Language, courseOpen: boolean): Keyboard {
   const kb = new Keyboard();
-  // Until the owner opens the course only the owner sees the way in.
-  if (courseOpen || isAdmin) kb.text(t(lang, "menuCourse")).row();
-  kb
-    .text(t(lang, "menuCabinet"))
-    .row()
-    .text(t(lang, "menuPortfolio"))
-    .text(t(lang, "menuAI"))
-    .row()
-    .text(t(lang, "menuHire"))
-    .text(t(lang, "menuCV"))
-    .row()
-    .text(t(lang, "menuContact"))
-    .text(t(lang, "menuCatalog"));
-  if (isAdmin) kb.row().text(t(lang, "menuAdmin"));
-  return kb.resized();
-}
-
-/** For people who came for the course: two ways to go, not nine. A plain /start brings the whole menu. */
-export function courseMenuKeyboard(lang: Language): Keyboard {
-  return new Keyboard().text(t(lang, "menuCourse")).text(t(lang, "menuPortfolio")).resized();
+  if (courseOpen) kb.text(t(lang, "menuCourse"));
+  return kb.text(t(lang, "menuPortfolio")).resized();
 }
 
 /** Katalog tugmasi bosilganda — to'g'ridan-to'g'ri xizmatlar katalogi sahifasiga, mini ilova sifatida ochiladi. */

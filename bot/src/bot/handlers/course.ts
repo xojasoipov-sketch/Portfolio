@@ -72,7 +72,7 @@ export async function showCourses(ctx: Context, user: UserRow, edit = false): Pr
   if (ctx.chat?.type === "private") kb.webApp(COURSE_APP_BUTTON, COURSE_APP_URL);
   else kb.url(COURSE_APP_BUTTON, COURSE_LINK);
   const open = courses.filter((c) => c.published);
-  const lines = [`🎓 <b>${escapeTelegramHtml(open.length === 1 ? open[0]!.title : "Kurs")}</b>`, "", "Birinchi darslar bepul. Pastdagi tugmani bosing."];
+  const lines = [`🎓 <b>${escapeTelegramHtml(open.length === 1 ? open[0]!.title : "Kurs")}</b>`, "", open.length ? "Birinchi darslar bepul. Pastdagi tugmani bosing." : "Kurs tayyorlanmoqda. Ilovada ochilganda xabar so'rashingiz mumkin."];
   if (admin && courses.every((c) => !c.published)) lines.push("", "⚠️ <i>Hali birorta kurs ochilmagan. Menyudagi tugmani faqat siz ko'ryapsiz.</i>");
   if (!edit) await trackEvent(user.id, "course_open");
   await show(ctx, lines.join("\n"), kb, edit);

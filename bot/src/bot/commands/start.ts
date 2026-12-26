@@ -1,9 +1,7 @@
 import type { Context } from "grammy";
 import type { Source, UserRow } from "../../db/types.js";
 import { trackEvent } from "../../db/analytics.js";
-import { env } from "../../config.js";
-import { isAdmin } from "../../db/users.js";
-import { courseMenuKeyboard, mainMenuKeyboard } from "../keyboards.js";
+import { mainMenuKeyboard, portfolioKeyboard } from "../keyboards.js";
 import { t } from "../i18n.js";
 import { listCourses } from "../../db/course.js";
 import { showCourses } from "../handlers/course.js";
@@ -13,6 +11,8 @@ const KNOWN_SOURCES: Source[] = ["instagram", "qr", "website", "telegram", "dire
 
 /** "?start=kurs" or "?start=kurs_<post>": a channel post that leads straight to the course. */
 const COURSE_PAYLOAD = /^kurs(_|$)/;
+/** "?start=portfolio", and the portfolio site's own link. */
+const PORTFOLIO_PAYLOAD = /^(portfolio|website)(_|$)/;
 /** "?start=src_<post>": an ordinary channel post. */
 const CHANNEL_PAYLOAD = /^src_/;
 
@@ -29,16 +29,13 @@ export async function handleStart(ctx: Context, user: UserRow) {
   // tell which post a person came from and not just "telegram".
   const payload = (ctx.match?.toString() ?? "").trim().toLowerCase().slice(0, 64);
   await trackEvent(user.id, "start", { source: user.source, ...(payload ? { payload } : {}) });
-  const [admin, courses] = await Promise.all([
-    isAdmin(user.telegram_user_id, env.TELEGRAM_ADMIN_IDS),
-    // Only decides one menu button; the greeting must not depend on it.
-    listCourses().catch(() => []),
-  ]);
+  // Only decides where to lead; the greeting must not depend on it.
+  const open = (await listCourses().catch(() => [])).some((c) => c.published);
+  const lang = user.language;
   const forCourse = COURSE_PAYLOAD.test(payload);
-  const open = courses.some((c) => c.published);
-  // The menu can only travel with a message of its own, so both greetings carry it.
-  await ctx.reply(t(user.language, forCourse ? "welcomeCourse" : "welcome"), {
-    reply_markup: forCourse && open && !admin ? courseMenuKeyboard(user.language) : mainMenuKeyboard(user.language, admin, open),
-  });
-  if (forCourse && !(await showWelcome(ctx, user))) await showCourses(ctx, user);
+  // The menu can only travel with a message of its own, so every greeting carries it.
+  await ctx.reply(t(lang, forCourse ? "welcomeCourse" : "welcome"), { reply_markup: mainMenuKeyboard(lang, open) });
+  if (forCourse && (await showWelcome(ctx, user))) return;
+  if (forCourse || (open && !PORTFOLIO_PAYLOAD.test(payload))) return showCourses(ctx, user);
+  await ctx.reply(t(lang, "portfolioPrompt"), { parse_mode: "HTML", reply_markup: portfolioKeyboard(lang) });
 }
