@@ -1350,6 +1350,108 @@ html[data-telegram="true"] .hx-hero {
 .hx-zoom-shot[data-poster] img {
   filter: grayscale(1) contrast(1.05) brightness(0.92);
 }
+/* Real screens of the opened project: a row that scrolls sideways. */
+.hx-gallery {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(14rem, calc((100% - 1.5rem) / 3));
+  gap: 0.75rem;
+  margin: 1.35rem 0 0;
+  padding: 0 0 0.35rem;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+}
+.hx-gallery li {
+  scroll-snap-align: start;
+}
+.hx-gallery a {
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.75rem;
+  background: #161617;
+}
+.hx-gallery a:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 2px;
+}
+.hx-gallery img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  transition: transform 0.5s var(--ease);
+}
+@media (hover: hover) {
+  .hx-gallery a:hover img {
+    transform: scale(1.03);
+  }
+}
+
+/* The product's own prices. */
+.hx-price {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.hx-price-label {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(246, 245, 242, 0.55);
+}
+.hx-price-plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.25rem, 1fr));
+  gap: 0.6rem;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.hx-price-plans li {
+  display: grid;
+  gap: 0.3rem;
+  align-content: start;
+  padding: 0.9rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.9rem;
+  background: rgba(255, 255, 255, 0.03);
+}
+.hx-price-name {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: rgba(246, 245, 242, 0.72);
+}
+.hx-price-amount {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  text-wrap: balance;
+}
+.hx-price-note {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: rgba(246, 245, 242, 0.55);
+}
+.hx-price-foot {
+  margin: 0.8rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: rgba(246, 245, 242, 0.62);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hx-gallery img {
+    transition: none;
+  }
+}
+
 .hx-zoom-title {
   margin: 0.8rem 0 0;
   font-size: clamp(2rem, 5vw, 3.25rem);

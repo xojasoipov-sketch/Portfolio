@@ -3,6 +3,14 @@ import dliShot from "@/assets/projects/dli.webp";
 import hisobimShot from "@/assets/projects/hisobim.webp";
 import primeOsShot from "@/assets/projects/prime-os.webp";
 import sahnaStudioShot from "@/assets/projects/sahna-studio.webp";
+import portfolioKursShot from "@/assets/projects/portfolio-kurs.webp";
+import hisobimHero from "@/assets/projects/gallery/hisobim-hero.webp";
+import hisobimPanel from "@/assets/projects/gallery/hisobim-panel.webp";
+import hisobimNarx from "@/assets/projects/gallery/hisobim-narx.webp";
+import primeHero from "@/assets/projects/gallery/prime-hero.webp";
+import primeAgent from "@/assets/projects/gallery/prime-agent.webp";
+import primeTarif from "@/assets/projects/gallery/prime-tarif.webp";
+import sahnaApp from "@/assets/projects/gallery/sahna-app.webp";
 
 /**
  * Project data — sourced from the actual repositories, not marketing copy.
@@ -30,6 +38,16 @@ export type Project = {
    * home page shows posters in grey tones, so only real screens carry colour.
    */
   poster?: boolean;
+  /** Real screens of the product (1200×675), shown in the open card. */
+  gallery?: { src: string; alt: string }[];
+  /**
+   * The product's own prices, copied from its repository (price constants,
+   * landing page or plan server defaults). Never invented here.
+   */
+  pricing?: {
+    plans: { name: string; price: string; note?: string }[];
+    note?: string;
+  };
 };
 
 export const PROJECTS: Project[] = [
@@ -51,6 +69,26 @@ export const PROJECTS: Project[] = [
     bot: "sadiprimebot",
     site: "https://sadiprime-tizim.uz",
     shot: sadiprimeShot,
+    pricing: {
+      plans: [
+        {
+          name: "Starter",
+          price: "299 000 so'm / oy",
+          note: "100 tagacha o'quvchi",
+        },
+        {
+          name: "Professional",
+          price: "599 000 so'm / oy",
+          note: "500 tagacha o'quvchi, AI tahlil",
+        },
+        {
+          name: "Enterprise",
+          price: "1 199 000 so'm / oy",
+          note: "Cheksiz o'quvchi, Telegram bot",
+        },
+      ],
+      note: "Har bir tarifda 14 kun bepul sinov, karta so'ralmaydi. Yillik to'lovda 20% arzon.",
+    },
   },
   {
     id: "dli",
@@ -87,6 +125,26 @@ export const PROJECTS: Project[] = [
     bot: "Hisobimaibot",
     site: "https://hisobimai.uz",
     shot: hisobimShot,
+    gallery: [
+      { src: hisobimHero, alt: "HISOBIM sayti: bosh ekran" },
+      {
+        src: hisobimPanel,
+        alt: "HISOBIM paneli: balans, xarajatlar va qarzlar",
+      },
+      { src: hisobimNarx, alt: "HISOBIM narxlari" },
+    ],
+    pricing: {
+      plans: [
+        { name: "Bepul", price: "0 so'm", note: "Kunlik kichik limit bilan" },
+        { name: "Pro", price: "15 000 so'm / oy", note: "Yiliga 135 000 so'm" },
+        {
+          name: "Premium",
+          price: "30 000 so'm / oy",
+          note: "Yiliga 270 000 so'm, biznes uchun",
+        },
+      ],
+      note: "Har bir yangi foydalanuvchiga 7 kun bepul Pro.",
+    },
   },
   {
     id: "sahna-studio",
@@ -108,6 +166,22 @@ export const PROJECTS: Project[] = [
     ],
     shot: sahnaStudioShot,
     poster: true,
+    gallery: [
+      {
+        src: sahnaApp,
+        alt: "Sahna Studio ish paneli: prompt yaratish va navbat",
+      },
+    ],
+    pricing: {
+      plans: [
+        {
+          name: "Free",
+          price: "0 so'm",
+          note: "Prompt navbati, galereya, ovozli boshqaruv",
+        },
+      ],
+      note: "AI uchun o'zingizning OpenAI, Gemini yoki OpenRouter kalitingiz ishlatiladi. Studio Pro tarifi tayyorlanmoqda.",
+    },
   },
   {
     id: "prime-os",
@@ -128,5 +202,63 @@ export const PROJECTS: Project[] = [
     ],
     site: "https://primeos.uz",
     shot: primeOsShot,
+    gallery: [
+      { src: primeHero, alt: "primeos.uz: bosh ekran" },
+      { src: primeAgent, alt: "PRIME agentlari jamoasi" },
+      { src: primeTarif, alt: "PRIME tariflari" },
+    ],
+    pricing: {
+      plans: [
+        { name: "PRIME Starter", price: "$20 / oy", note: "1 ta kompyuter" },
+        {
+          name: "PRIME Pro",
+          price: "$100 / oy",
+          note: "2 ta kompyuter va telefon",
+        },
+        {
+          name: "PRIME Ultra",
+          price: "$200 / oy",
+          note: "3 ta kompyuter va telefon",
+        },
+        {
+          name: "PRIME Keys",
+          price: "$100 bir marta",
+          note: "O'z API kalitlaringiz bilan, umrbod",
+        },
+      ],
+      note: "So'mda Markaziy bank kursi bo'yicha to'lanadi: Starter taxminan 242 000 so'm.",
+    },
+  },
+  {
+    id: "portfolio",
+    index: "06",
+    title: "PORTFOLIO",
+    titleAlt: "VA KURS",
+    category: "Sayt + bot + kurs",
+    summary:
+      "Shaxsiy sayt, AI yordamchi bot va bot ichida sotiladigan kurs: bitta tizim.",
+    detail:
+      "Siz hozir shu saytdasiz: xizmatlar, narxlar va ishlar bir joyda. @Xojasoipovbot mijozning savoliga AI bilan javob beradi va arizani egasiga yetkazadi. Bot ichida kurslar ilovasi bor: \"Claude bilan bot va sayt\" kursi, 8 dars, video va PDF qo'llanmalar bilan, birinchi 3 tasi bepul. To'lov chekini egasi tasdiqlagandan keyingina darslar ochiladi: bot hech qachon o'zi \"to'landi\" demaydi. Kursning o'zi vibe coding'ni o'rgatadi: kod yozmasdan, Claude bilan sahifa va bot qurish.",
+    tech: [
+      "TanStack Start",
+      "React",
+      "TypeScript",
+      "grammY",
+      "Gemini",
+      "Supabase Edge Functions",
+      "Telegram Mini App",
+    ],
+    bot: "Xojasoipovbot",
+    shot: portfolioKursShot,
+    pricing: {
+      plans: [
+        {
+          name: "Birinchi 3 dars",
+          price: "Bepul",
+          note: "Sahifa, bot va tekshirish",
+        },
+      ],
+      note: "To'liq kurs narxi botda e'lon qilinadi.",
+    },
   },
 ];
