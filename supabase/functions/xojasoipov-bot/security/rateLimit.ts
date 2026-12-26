@@ -18,7 +18,7 @@ const buckets = new Map<number, Bucket>();
 
 export type RateLimitVerdict = "allow" | "throttle_notice" | "throttle_silent";
 
-export function checkRateLimit(telegramUserId: number): RateLimitVerdict {
+export function checkRateLimit(telegramUserId: number, max = MAX_PER_WINDOW): RateLimitVerdict {
   const now = Date.now();
   const bucket = buckets.get(telegramUserId);
 
@@ -28,7 +28,7 @@ export function checkRateLimit(telegramUserId: number): RateLimitVerdict {
   }
 
   bucket.count += 1;
-  if (bucket.count <= MAX_PER_WINDOW) return "allow";
+  if (bucket.count <= max) return "allow";
 
   if (now - bucket.lastNoticeAt > NOTICE_COOLDOWN_MS) {
     bucket.lastNoticeAt = now;

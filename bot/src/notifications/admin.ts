@@ -20,7 +20,14 @@ function priorityEmoji(priority: string): string {
   return { LOW: "🟢", MEDIUM: "🟡", HIGH: "🟠", URGENT: "🔴" }[priority] ?? "⚪️";
 }
 
-const STATUS_LABEL: Record<string, string> = {
+export const PRIORITY_LABEL: Record<string, string> = {
+  LOW: "Past",
+  MEDIUM: "O'rta",
+  HIGH: "Yuqori",
+  URGENT: "Shoshilinch",
+};
+
+export const STATUS_LABEL: Record<string, string> = {
   NEW: "Yangi",
   REVIEWING: "Ko'rib chiqilmoqda",
   CONTACTED: "Bog'lanildi",
@@ -39,7 +46,7 @@ const STATUS_LABEL: Record<string, string> = {
 export function buildLeadNotificationText(lead: LeadRow): string {
   const featuresLine = lead.features?.length ? lead.features.map((f) => `• ${f}`).join("\n") : "—";
   return [
-    "🚨 <b>YANGI MIJOZ</b>",
+    lead.status === "NEW" ? "🚨 <b>YANGI MIJOZ</b>" : "💼 <b>SO'ROV</b>",
     "",
     `👤 <b>Ism:</b> ${escapeTelegramHtml(lead.first_name ?? "—")}`,
     lead.telegram_username ? `📱 <b>Telegram:</b> ${escapeTelegramHtml(lead.telegram_username)}` : null,
@@ -49,10 +56,10 @@ export function buildLeadNotificationText(lead: LeadRow): string {
     escapeTelegramHtml(featuresLine),
     `💰 <b>Budjet:</b> ${escapeTelegramHtml(lead.budget ?? "Aniqlanmagan")}`,
     `⏱ <b>Muddat:</b> ${escapeTelegramHtml(lead.deadline ?? "Aniqlanmagan")}`,
-    `🔥 <b>Lead Score:</b> ${lead.lead_score ?? 0}/100`,
-    `📌 <b>Priority:</b> ${priorityEmoji(lead.priority)} ${lead.priority}`,
-    `📍 <b>Status:</b> ${STATUS_LABEL[lead.status] ?? lead.status}`,
-    lead.ai_summary ? `\n🧠 <b>AI SUMMARY:</b>\n${escapeTelegramHtml(lead.ai_summary)}` : null,
+    `🔥 <b>Baho:</b> ${lead.lead_score ?? 0}/100`,
+    `📌 <b>Muhimligi:</b> ${priorityEmoji(lead.priority)} ${PRIORITY_LABEL[lead.priority] ?? lead.priority}`,
+    `📍 <b>Holati:</b> ${STATUS_LABEL[lead.status] ?? lead.status}`,
+    lead.ai_summary ? `\n🧠 <b>AI XULOSASI:</b>\n${escapeTelegramHtml(lead.ai_summary)}` : null,
   ]
     .filter((l): l is string => l !== null)
     .join("\n");
@@ -72,7 +79,7 @@ export async function notifyHumanHandoff(params: {
   summary: string;
 }): Promise<void> {
   const text = [
-    "👤 <b>CLIENT REQUESTS HUMAN</b>",
+    "👤 <b>MIJOZ SIZ BILAN GAPLASHMOQCHI</b>",
     "",
     `👤 ${escapeTelegramHtml(params.firstName ?? "Mijoz")}`,
     params.telegramUsername ? `📱 ${escapeTelegramHtml(params.telegramUsername)}` : null,
@@ -86,7 +93,7 @@ export async function notifyHumanHandoff(params: {
 }
 
 export async function notifyAiError(context: string, error: unknown): Promise<void> {
-  const text = `⚠️ <b>AI ERROR</b>\n\n${escapeTelegramHtml(context)}\n${escapeTelegramHtml(String(error).slice(0, 300))}`;
+  const text = `⚠️ <b>BOTDA XATO</b>\n\n${escapeTelegramHtml(context)}\n${escapeTelegramHtml(String(error).slice(0, 300))}`;
   await sendToAllAdmins(text);
   await db.from("xbot_notifications").insert({ type: "ai_error", payload: { context } });
 }

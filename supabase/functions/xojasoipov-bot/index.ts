@@ -4,6 +4,7 @@
 // scripts/port-to-deno.mjs; business logic lives in one place.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { webhookCallback } from "npm:grammy@1.31.0";
+import { handleCourseApp } from "./app/courseApp.ts";
 import { createBot } from "./bot/bot.ts";
 import { env } from "./config.ts";
 import { loadBotConfig } from "./db/botConfig.ts";
@@ -66,6 +67,12 @@ function getHandler() {
 }
 
 Deno.serve(async (req: Request) => {
+  // The courses mini app. It proves who is asking with Telegram's signed
+  // initData, so it never touches the webhook secret below.
+  if (new URL(req.url).pathname.endsWith("/app")) {
+    return handleCourseApp(req, getHandler);
+  }
+
   // A plain GET is the health check: it reports whether the bot can boot, so a
   // misconfiguration is visible without sending a real Telegram update.
   if (req.method === "GET") {

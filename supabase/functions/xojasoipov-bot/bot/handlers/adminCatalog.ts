@@ -14,7 +14,9 @@ import {
 } from "../../db/adminSessions.ts";
 import { listRecentUsers } from "../../db/users.ts";
 import { escapeTelegramHtml } from "../../security/validation.ts";
-import { adminPanelKeyboard } from "../keyboards.ts";
+import { handleBroadcastCallback, previewBroadcast } from "../commands/admin.ts";
+import { handleCourseAdminCallback, processCourseSessionText } from "./course.ts";
+import { handleAdminHomeCallback, showAdminHome } from "./adminHome.ts";
 
 /**
  * The bot's own admin panel for the exact pricing data the AI agent and the
@@ -289,7 +291,7 @@ async function showPackagesList(ctx: Context, edit: boolean): Promise<void> {
     kb.text(`${p.popular ? "⭐ " : ""}${truncate(p.name, 26)} — ${truncate(p.price, 20)}`, `adm:pk:i:${pi}`).row();
   });
   kb.text("➕ Yangi paket", "adm:pk:add").row();
-  kb.text("⬅️ Admin panel", "adm:root");
+  kb.text("⬅️ Narxlar", "adm:pr");
   const text = packages.length
     ? "📦 <b>Paketlar</b>\n\nPaketni tanlang:"
     : "📦 <b>Paketlar</b>\n\nHali paket yo'q. Boshlash uchun yangi paket qo'shing.";
@@ -486,7 +488,7 @@ async function showUsersList(ctx: Context, offset: number, edit: boolean): Promi
     if (hasNext) kb.text("Keyingi ➡️", `adm:u:${offset + USERS_PAGE_SIZE}`);
     kb.row();
   }
-  kb.text("⬅️ Admin panel", "adm:root");
+  kb.text("⬅️ Mijozlar", "adm:l");
   await render(ctx, edit, lines.join("\n"), kb);
 }
 
@@ -500,23 +502,22 @@ export async function handleAdminPanelCallback(ctx: Context, data: string): Prom
   const parts = data.split(":");
   const route = parts[1];
 
-  if (route === "root") {
-    await ctx.answerCallbackQuery();
-    await ctx.editMessageText("⚙️ Admin panel", { reply_markup: adminPanelKeyboard() });
-    return;
-  }
   if (route === "cancel") {
     const uid = ctx.from?.id;
     if (uid) await clearAdminSession(uid);
     await ctx.answerCallbackQuery({ text: "Bekor qilindi" });
-    await ctx.editMessageText("⚙️ Admin panel", { reply_markup: adminPanelKeyboard() });
+    await showAdminHome(ctx, true);
     return;
   }
   if (route === "cat") return handleCatalogCallback(ctx, parts.slice(2));
   if (route === "pk") return handlePackageCallback(ctx, parts.slice(2));
-  if (route === "u") return showUsersList(ctx, Number(parts[2] ?? 0) || 0, true);
-
-  await ctx.answerCallbackQuery();
+  if (route === "crs") return handleCourseAdminCallback(ctx, parts.slice(2));
+  if (route === "bc") return handleBroadcastCallback(ctx, parts[2] === "go", parts[3] ?? "");
+  if (route === "u") {
+    await ctx.answerCallbackQuery();
+    return showUsersList(ctx, Number(parts[2] ?? 0) || 0, true);
+  }
+  return handleAdminHomeCallback(ctx, parts.slice(1));
 }
 
 /**
@@ -547,9 +548,12 @@ export async function processAdminSessionText(
   const text = rawText.trim();
   if (CANCEL_WORDS.has(text.toLowerCase())) {
     await clearAdminSession(telegramUserId);
-    await ctx.reply("❌ Bekor qilindi.", { reply_markup: adminPanelKeyboard() });
+    await showAdminHome(ctx, false);
     return;
   }
+
+  if (session.action === "bc_text") return previewBroadcast(ctx, text);
+  if (await processCourseSessionText(ctx, telegramUserId, session, text)) return;
 
   const ctxData = session.context as Record<string, unknown>;
 
@@ -691,6 +695,7 @@ export async function processAdminSessionText(
     default: {
       // Unrecognised/stale session -- clear it so the user isn't stuck.
       await clearAdminSession(telegramUserId);
+      await ctx.reply("Oldingi amal bekor qilindi. Xabaringizni qayta yuboring.");
       return;
     }
   }

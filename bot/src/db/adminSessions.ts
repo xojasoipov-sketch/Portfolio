@@ -29,11 +29,24 @@ export async function setAdminSession(
   action: string,
   context: Record<string, unknown> = {},
 ): Promise<void> {
-  await db
+  const { error } = await db
     .from("xbot_admin_sessions")
     .upsert({ telegram_user_id: telegramUserId, action, context, updated_at: new Date().toISOString() });
+  if (error) throw error;
 }
 
 export async function clearAdminSession(telegramUserId: number): Promise<void> {
   await db.from("xbot_admin_sessions").delete().eq("telegram_user_id", telegramUserId);
+}
+
+/** Reads and removes a session in one statement, so only one caller can ever get it. */
+export async function takeAdminSession(telegramUserId: number, action: string): Promise<AdminSession | null> {
+  const { data, error } = await db
+    .from("xbot_admin_sessions")
+    .delete()
+    .eq("telegram_user_id", telegramUserId)
+    .eq("action", action)
+    .select("*");
+  if (error) throw error;
+  return (data?.[0] as AdminSession) ?? null;
 }

@@ -51,6 +51,14 @@ export const PROJECTS = [
     tech: ["TypeScript", "Hono", "grammY", "Supabase PostgreSQL", "React", "Whisper STT", "Railway"],
   },
   {
+    key: "prime-os",
+    title: "PRIME OS",
+    category: "AI / Operatsion tizim",
+    summary: "Chatbot emas, AI operatsion tizim: bitta buyruq bilan rejalaydi, bajaradi va natijani tekshiradi.",
+    detail: "Kompyuterda ishlaydi: ovoz yoki matn bilan buyruq berasiz, PRIME reja tuzadi, kerakli AI model va agentlarni ishga soladi. Telegram, brauzer va fayllar bilan ishlaydi. Sayt: primeos.uz",
+    tech: ["Python", "JavaScript", "Claude", "Chrome Extension", "Telegram"],
+  },
+  {
     key: "sahna-studio",
     title: "Sahna Studio",
     category: "Chrome kengaytma / AI video",

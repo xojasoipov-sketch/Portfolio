@@ -1,12 +1,14 @@
-import type { Context } from "grammy";
+import type { Api, Context } from "grammy";
+import { InlineKeyboard } from "grammy";
 import { env } from "../../config.js";
 import { getSiteReport, getWeeklyReport } from "../../db/analytics.js";
 import { db } from "../../db/client.js";
-import { listLeads } from "../../db/leads.js";
 import { isAdmin } from "../../db/users.js";
 import { escapeTelegramHtml } from "../../security/validation.js";
-import { adminPanelKeyboard } from "../keyboards.js";
+import { showAdminHome, showLeadsHome } from "../handlers/adminHome.js";
+import { getAdminSession, setAdminSession, takeAdminSession } from "../../db/adminSessions.js";
 import { logger } from "../../utils/logger.js";
+import { sendToMany } from "../../utils/sendToMany.js";
 
 async function requireAdmin(ctx: Context): Promise<boolean> {
   const telegramUserId = ctx.from?.id;
@@ -19,7 +21,32 @@ async function requireAdmin(ctx: Context): Promise<boolean> {
 
 export async function handleAdminPanel(ctx: Context) {
   if (!(await requireAdmin(ctx))) return;
-  await ctx.reply("⚙️ Admin panel", { reply_markup: adminPanelKeyboard() });
+  await showAdminHome(ctx, false);
+  await syncCommands(ctx.api);
+}
+
+/**
+ * The "/" menu: visitors get /start, admins the rest. The live bot is a webhook
+ * with no startup of its own, so opening the panel is what refreshes it.
+ */
+export async function syncCommands(api: Api): Promise<void> {
+  const start = { command: "start", description: "Botni boshlash" };
+  const admin = [
+    start,
+    { command: "admin", description: "Admin panel" },
+    { command: "leads", description: "So'rovlar ro'yxati" },
+    { command: "stats", description: "Haftalik hisobot" },
+    { command: "kanal", description: "Navbatdagi kanal posti" },
+    { command: "broadcast", description: "Hammaga xabar yuborish" },
+  ];
+  // An admin who never started the bot fails here; the others still get theirs.
+  const results = await Promise.allSettled([
+    api.setMyCommands([start]),
+    ...env.TELEGRAM_ADMIN_IDS.map((id) => api.setMyCommands(admin, { scope: { type: "chat", chat_id: id } })),
+  ]);
+  for (const r of results) {
+    if (r.status === "rejected") logger.warn({ err: String(r.reason) }, "command menu not updated");
+  }
 }
 
 export async function handleStatsCommand(ctx: Context) {
@@ -43,7 +70,7 @@ export function formatWeeklyReport(
     `👥 Foydalanuvchilar: ${report.users}`,
     `💬 AI suhbatlar: ${report.aiConversations}`,
     `💼 Loyiha so'rovlari: ${report.projectInquiries}`,
-    `🚨 Lead: ${report.leads} · 🔥 Issiq: ${report.hotLeads} · ✅ Qabul: ${report.qualified}`,
+    `🚨 So'rov: ${report.leads} · 🔥 Issiq: ${report.hotLeads} · ✅ Qabul: ${report.qualified}`,
     `📈 Konversiya: ${report.conversionRate}%`,
     "",
     "🌐 <b>Sayt</b>",
@@ -62,9 +89,10 @@ export function formatWeeklyReport(
   return lines.join("\n");
 }
 
-const BROADCAST_LIMIT_PER_MINUTE = 20; // Telegram's own bulk-send ceiling, roughly
-
-/** /broadcast <message text> — item 32. Confirms recipient count before sending. */
+/**
+ * /broadcast <matn>: shows the text and the number of people first. A message
+ * sent to everyone cannot be taken back, so nothing leaves without the tap.
+ */
 export async function handleBroadcastCommand(ctx: Context) {
   if (!(await requireAdmin(ctx))) return;
   const text = ctx.match?.toString().trim();
@@ -72,39 +100,64 @@ export async function handleBroadcastCommand(ctx: Context) {
     await ctx.reply("Foydalanish: /broadcast Xabar matni");
     return;
   }
+  await previewBroadcast(ctx, text);
+}
 
-  const { data: users, error } = await db.from("xbot_users").select("telegram_user_id").eq("is_blocked", false);
-  if (error || !users) {
+/** Shared by the command and the panel's button. The caller has checked isAdmin. */
+export async function previewBroadcast(ctx: Context, text: string): Promise<void> {
+  const { count, error } = await db
+    .from("xbot_users")
+    .select("id", { count: "exact", head: true })
+    .eq("is_blocked", false);
+  if (error || count === null) {
     await ctx.reply("Foydalanuvchilar ro'yxatini olib bo'lmadi.");
     return;
   }
+  // The id ties the buttons to this text: an older preview must not send a newer one.
+  const id = String(ctx.message?.message_id ?? Date.now());
+  await ctx.reply(escapeTelegramHtml(text), { parse_mode: "HTML" });
+  await setAdminSession(ctx.from!.id, "broadcast", { text, id });
+  await ctx.reply(`📢 Yuqoridagi xabar ${count} kishiga ketadi. Yuborilgach qaytmaydi.`, {
+    reply_markup: new InlineKeyboard().text("✅ Yuborish", `adm:bc:go:${id}`).text("❌ Bekor qilish", `adm:bc:no:${id}`),
+  });
+}
 
-  await ctx.reply(`📢 ${users.length} foydalanuvchiga yuborilmoqda...`);
+/** The tap on that preview. The caller has already re-checked isAdmin. */
+export async function handleBroadcastCallback(ctx: Context, send: boolean, id: string) {
+  // Taking the row is the claim: a second tap, or Telegram retrying the
+  // update, finds nothing and sends nothing.
+  const current = await getAdminSession(ctx.from!.id);
+  const session = current?.context.id === id ? await takeAdminSession(ctx.from!.id, "broadcast") : null;
+  await ctx.editMessageReplyMarkup().catch(() => {});
+  await ctx
+    .answerCallbackQuery({ text: !session ? "Bu xabar eskirgan." : send ? "Yuborilmoqda" : "Bekor qilindi" })
+    .catch(() => {});
+  if (!session || !send) return;
 
-  let sent = 0;
-  let failed = 0;
-  for (const u of users) {
-    try {
-      await ctx.api.sendMessage(u.telegram_user_id, escapeTelegramHtml(text), { parse_mode: "HTML" });
-      sent += 1;
-    } catch (err) {
-      failed += 1;
-      logger.warn({ err, telegramUserId: u.telegram_user_id }, "broadcast send failed");
+  const text = String(session.context.text);
+  const ids: number[] = [];
+  const PAGE = 1000; // Supabase returns at most this many rows per request
+  for (let from = 0; from % PAGE === 0; from = ids.length) {
+    const { data, error } = await db
+      .from("xbot_users")
+      .select("telegram_user_id")
+      .eq("is_blocked", false)
+      .order("id")
+      .range(from, from + PAGE - 1);
+    if (error || !data) {
+      await ctx.reply("Foydalanuvchilar ro'yxatini olib bo'lmadi. Hech kimga yuborilmadi.");
+      return;
     }
-    // Stay comfortably under Telegram's rate limits for bulk sends.
-    await new Promise((resolve) => setTimeout(resolve, 60_000 / BROADCAST_LIMIT_PER_MINUTE));
+    if (data.length === 0) break;
+    ids.push(...data.map((u) => u.telegram_user_id as number));
   }
-
-  await db.from("xbot_notifications").insert({ type: "broadcast", payload: { text, sent, failed } });
-  await ctx.reply(`✅ Yuborildi: ${sent} · ❌ Xato: ${failed}`);
+  const { sent, blocked, failed } = await sendToMany(ctx.api, ids, escapeTelegramHtml(text));
+  const missed = blocked + failed.length;
+  await db.from("xbot_notifications").insert({ type: "broadcast", payload: { text, sent, failed: missed } });
+  await ctx.reply(`✅ Yuborildi: ${sent} · ❌ Yetmadi: ${missed}`);
 }
 
 export async function handleAdminLeadsList(ctx: Context) {
   if (!(await requireAdmin(ctx))) return;
-  const leads = await listLeads({ limit: 10 });
-  if (leads.length === 0) return ctx.reply("Lead yo'q.");
-  const text = leads
-    .map((l) => `• <b>${escapeTelegramHtml(l.project_type ?? "—")}</b> — ${escapeTelegramHtml(l.first_name ?? "—")} (${l.priority}, ${l.status})`)
-    .join("\n");
-  await ctx.reply(text, { parse_mode: "HTML" });
+  await showLeadsHome(ctx, false);
 }

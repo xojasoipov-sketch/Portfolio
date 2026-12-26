@@ -7,6 +7,7 @@ import { logger } from "../utils/logger.ts";
 import { handleAdminPanel, handleBroadcastCommand, handleAdminLeadsList, handleStatsCommand } from "./commands/admin.ts";
 import { handleStart, resolveSource } from "./commands/start.ts";
 import { handleCallbackQuery } from "./handlers/callback.ts";
+import { handleLessonVideo, handleReceipt } from "./handlers/course.ts";
 import { handleTextMessage } from "./handlers/message.ts";
 import { handleGroupPhoto, handleProductsCommand, handleSetGroupCommand } from "./handlers/group.ts";
 import { handleChannelCommand, handleForwardedChannelPost, handleMyChatMember } from "./handlers/channel.ts";
@@ -31,6 +32,7 @@ export function createBot(): Bot<BotContext> {
       firstName: from.first_name ?? null,
       languageHint,
       source,
+      blocked: ctx.chat?.type === "private" ? ctx.myChatMember?.new_chat_member.status === "kicked" : undefined,
     });
     ctx.user = user;
     await next();
@@ -49,6 +51,13 @@ export function createBot(): Bot<BotContext> {
   // reacts to this update.
   bot.on("my_chat_member", (ctx) => handleMyChatMember(ctx));
 
+  // Before the forward check below: a lesson video may well be forwarded from a
+  // private channel, and must not rebind the publishing channel.
+  bot.on("message", async (ctx, next) => {
+    if (await handleLessonVideo(ctx, getUser(ctx))) return;
+    await next();
+  });
+
   // A post forwarded from a channel is a binding instruction, not a question
   // for the AI -- so it is checked before the text handler and stops there.
   bot.on("message", async (ctx, next) => {
@@ -58,7 +67,11 @@ export function createBot(): Bot<BotContext> {
 
   // Photos are only ever meaningful in the bound product group; handleGroupPhoto
   // itself checks that and ignores everything else.
-  bot.on("message:photo", (ctx) => handleGroupPhoto(ctx, getUser(ctx)));
+  // In a private chat a photo or file is a course payment receipt instead.
+  bot.on("message:photo", (ctx) =>
+    ctx.chat.type === "private" ? handleReceipt(ctx, getUser(ctx)) : handleGroupPhoto(ctx, getUser(ctx)),
+  );
+  bot.on("message:document", (ctx) => handleReceipt(ctx, getUser(ctx)));
   bot.on("message:text", (ctx) => handleTextMessage(ctx, getUser(ctx)));
   bot.on("callback_query:data", (ctx) => handleCallbackQuery(ctx, getUser(ctx)));
 

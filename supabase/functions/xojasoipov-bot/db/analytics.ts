@@ -4,6 +4,33 @@ export async function trackEvent(userId: string | null, eventType: string, metad
   await db.from("xbot_analytics_events").insert({ user_id: userId, event_type: eventType, metadata });
 }
 
+/**
+ * How many different people opened and finished each lesson. Someone who
+ * reopens a lesson counts once.
+ */
+export async function lessonStats(courseId: string): Promise<Map<number, { opened: number; done: number }>> {
+  const people = new Map<number, { opened: Set<string>; done: Set<string> }>();
+  const PAGE = 1000; // Supabase returns at most this many rows per request
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await db
+      .from("xbot_analytics_events")
+      .select("user_id,event_type,metadata")
+      .in("event_type", ["course_lesson_open", "course_lesson_done"])
+      .eq("metadata->>course", courseId)
+      .order("id")
+      .range(from, from + PAGE - 1);
+    if (error) throw error;
+    for (const e of data ?? []) {
+      const slot = Number((e.metadata as { slot?: number }).slot);
+      const row = people.get(slot) ?? { opened: new Set(), done: new Set() };
+      (e.event_type === "course_lesson_done" ? row.done : row.opened).add(e.user_id as string);
+      people.set(slot, row);
+    }
+    if ((data ?? []).length < PAGE) break;
+  }
+  return new Map([...people].map(([slot, p]) => [slot, { opened: p.opened.size, done: p.done.size }]));
+}
+
 export interface WeeklyReport {
   users: number;
   aiConversations: number;

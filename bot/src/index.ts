@@ -1,6 +1,7 @@
 import { env } from "./config.js";
 import { loadBotConfig } from "./db/botConfig.js";
 import { createBot } from "./bot/bot.js";
+import { syncCommands } from "./bot/commands/admin.js";
 import { sweepStaleRateLimitBuckets } from "./security/rateLimit.js";
 import { logger } from "./utils/logger.js";
 
@@ -8,13 +9,7 @@ async function main() {
   await loadBotConfig();
   const bot = createBot();
 
-  await bot.api.setMyCommands([
-    { command: "start", description: "Botni boshlash" },
-    { command: "admin", description: "Admin panel (faqat admin uchun)" },
-    { command: "leads", description: "Leadlar ro'yxati (admin)" },
-    { command: "stats", description: "Haftalik statistika (admin)" },
-    { command: "broadcast", description: "Barchaga xabar yuborish (admin)" },
-  ]);
+  await syncCommands(bot.api);
 
   const sweepTimer = setInterval(sweepStaleRateLimitBuckets, 60_000);
 

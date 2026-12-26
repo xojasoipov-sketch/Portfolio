@@ -1,6 +1,7 @@
 import type { Context } from "grammy";
+import { InlineKeyboard } from "grammy";
 import { getSiteReport, getWeeklyReport } from "../../db/analytics.js";
-import { countLeadsByStatus, getLead, listLeads, updateLeadPriority, updateLeadStatus } from "../../db/leads.js";
+import { getLead, updateLeadPriority, updateLeadStatus } from "../../db/leads.js";
 import { isAdmin } from "../../db/users.js";
 import { env } from "../../config.js";
 import { escapeTelegramHtml } from "../../security/validation.js";
@@ -8,9 +9,13 @@ import type { Language, UserRow } from "../../db/types.js";
 import { handleHandoffCancel, handleHandoffSend, handleLeadCancel, handleLeadConfirm, handleLeadEdit } from "./message.js";
 import { CV_PDF_URL, adminLeadKeyboard } from "../keyboards.js";
 import { formatWeeklyReport } from "../commands/admin.js";
-import { buildLeadNotificationText } from "../../notifications/admin.js";
+import { PRIORITY_LABEL, STATUS_LABEL, buildLeadNotificationText } from "../../notifications/admin.js";
+import { show } from "../../utils/show.js";
 import { logger } from "../../utils/logger.js";
 import { handleChannelCallback } from "./channel.js";
+import { handleAdminHomeCallback } from "./adminHome.js";
+import { handleCabinetCallback } from "./cabinet.js";
+import { handleCourseCallback } from "./course.js";
 import { handleAdminPanelCallback } from "./adminCatalog.js";
 import { t } from "../i18n.js";
 
@@ -38,6 +43,8 @@ export async function handleCallbackQuery(ctx: Context, user: UserRow) {
   }
   if (data === "handoff_send") return handleHandoffSend(ctx, user);
   if (data === "handoff_cancel") return handleHandoffCancel(ctx);
+  if (data.startsWith("crs:")) return handleCourseCallback(ctx, user, data);
+  if (data.startsWith("cab:")) return handleCabinetCallback(ctx, user, data);
   if (data === "cv_pdf") return handleCvPdf(ctx, user.language);
 
   if (
@@ -95,7 +102,7 @@ async function handleAdminCallback(ctx: Context, data: string) {
   if (action === "lead_status") {
     const [leadId, status] = rest;
     await updateLeadStatus(leadId!, status as never, String(ctx.from?.id ?? "admin"));
-    await ctx.answerCallbackQuery({ text: `Status: ${status}` });
+    await ctx.answerCallbackQuery({ text: `Holati: ${STATUS_LABEL[status!] ?? status}` });
     await refreshLeadCard(ctx, leadId!);
     return;
   }
@@ -103,7 +110,7 @@ async function handleAdminCallback(ctx: Context, data: string) {
   if (action === "lead_priority") {
     const [leadId, priority] = rest;
     await updateLeadPriority(leadId!, priority as never, String(ctx.from?.id ?? "admin"));
-    await ctx.answerCallbackQuery({ text: `Priority: ${priority}` });
+    await ctx.answerCallbackQuery({ text: `Muhimligi: ${PRIORITY_LABEL[priority!] ?? priority}` });
     await refreshLeadCard(ctx, leadId!);
     return;
   }
@@ -112,7 +119,7 @@ async function handleAdminCallback(ctx: Context, data: string) {
     const leadId = rest[0]!;
     const lead = await getLead(leadId);
     await ctx.answerCallbackQuery();
-    if (!lead) return ctx.reply("Lead topilmadi.");
+    if (!lead) return ctx.reply("So'rov topilmadi.");
     await ctx.reply(formatLeadDetail(lead), { parse_mode: "HTML" });
     return;
   }
@@ -120,34 +127,13 @@ async function handleAdminCallback(ctx: Context, data: string) {
   if (action === "admin_stats") {
     const [report, site] = await Promise.all([getWeeklyReport(), getSiteReport()]);
     await ctx.answerCallbackQuery();
-    await ctx.reply(formatWeeklyReport(report, site), { parse_mode: "HTML" });
+    await show(ctx, formatWeeklyReport(report, site), new InlineKeyboard().text("⬅️ Admin panel", "adm:root"), true);
     return;
   }
 
+  // Buttons of panels sent before the sections existed.
   if (action === "admin_leads") {
-    const filter = rest[0]!;
-    await ctx.answerCallbackQuery();
-    if (filter === "NEW") {
-      const leads = await listLeads({ status: "NEW", limit: 10 });
-      return ctx.reply(formatLeadList(leads), { parse_mode: "HTML" });
-    }
-    if (filter === "HOT") {
-      const leads = await listLeads({ priority: "URGENT", limit: 10 });
-      const high = await listLeads({ priority: "HIGH", limit: 10 });
-      return ctx.reply(formatLeadList([...leads, ...high]), { parse_mode: "HTML" });
-    }
-    const counts = await countLeadsByStatus();
-    return ctx.reply(
-      [
-        "💼 <b>Leads</b>",
-        `🆕 New: ${counts.NEW ?? 0}`,
-        `🔄 Reviewing: ${counts.REVIEWING ?? 0}`,
-        `💬 Contacted: ${counts.CONTACTED ?? 0}`,
-        `✅ Qualified: ${counts.QUALIFIED ?? 0}`,
-        `❌ Rejected: ${counts.REJECTED ?? 0}`,
-      ].join("\n"),
-      { parse_mode: "HTML" },
-    );
+    return handleAdminHomeCallback(ctx, ["l", rest[0] === "ALL" ? "" : rest[0]!]);
   }
 }
 
@@ -182,21 +168,11 @@ async function refreshLeadCard(ctx: Context, leadId: string): Promise<void> {
 function formatLeadDetail(lead: Awaited<ReturnType<typeof getLead>>): string {
   if (!lead) return "—";
   return [
-    `📋 <b>Lead #${lead.id.slice(0, 8)}</b>`,
+    `📋 <b>So'rov #${lead.id.slice(0, 8)}</b>`,
     `👤 ${escapeTelegramHtml(lead.first_name ?? "—")} ${lead.telegram_username ? `(${escapeTelegramHtml(lead.telegram_username)})` : ""}`,
     `💼 ${escapeTelegramHtml(lead.project_type ?? "—")}`,
     `📝 ${escapeTelegramHtml(lead.description ?? lead.conversation_summary ?? "—")}`,
     `💰 ${escapeTelegramHtml(lead.budget ?? "Aniqlanmagan")} · ⏱ ${escapeTelegramHtml(lead.deadline ?? "Aniqlanmagan")}`,
-    `🔥 ${lead.lead_score ?? "—"}/100 · 📌 ${lead.priority} · 📍 ${lead.status}`,
+    `🔥 ${lead.lead_score ?? "—"}/100 · 📌 ${PRIORITY_LABEL[lead.priority] ?? lead.priority} · 📍 ${STATUS_LABEL[lead.status] ?? lead.status}`,
   ].join("\n");
-}
-
-function formatLeadList(leads: Awaited<ReturnType<typeof listLeads>>): string {
-  if (leads.length === 0) return "Lead topilmadi.";
-  return leads
-    .map(
-      (l) =>
-        `• <b>${escapeTelegramHtml(l.project_type ?? "—")}</b> — ${escapeTelegramHtml(l.first_name ?? "—")} (${l.priority}, ${l.status})`,
-    )
-    .join("\n");
 }
