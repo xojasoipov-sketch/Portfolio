@@ -637,7 +637,8 @@ html[data-telegram="true"] .hx-hero {
   pointer-events: none;
 }
 
-@media (min-width: 900px) {
+/* From an upright iPad up: the words and the portrait side by side. */
+@media (min-width: 700px) {
   .hx-hero {
     padding-top: calc(var(--hx-top) + var(--bar));
   }
@@ -681,7 +682,37 @@ html[data-telegram="true"] .hx-hero {
     margin-left: 0;
     right: 4%;
     bottom: -10%;
-    height: min(106%, 56rem);
+    /* The last term keeps the shoulders clear of the name on a tablet. */
+    height: min(106%, 56rem, 88vw);
+  }
+}
+
+/* An upright tablet is much taller than the hero needs. */
+@media (min-width: 700px) and (max-width: 1199px) and (orientation: portrait) {
+  .hx-hero,
+  html[data-telegram="true"] .hx-hero {
+    min-height: min(100svh, 50rem);
+  }
+  .hx-disc {
+    top: 25%;
+  }
+}
+/* Large monitors: a wider page instead of wide empty margins. */
+@media (min-width: 1600px) {
+  .hx {
+    --max: 1600px;
+  }
+  .hx-hello {
+    font-size: 5.25rem;
+  }
+  .hx-h1 {
+    font-size: 7.5rem;
+  }
+  .hx-role {
+    font-size: 1.5rem;
+  }
+  .hx-figure {
+    height: min(106%, 68rem);
   }
 }
 
@@ -1331,7 +1362,7 @@ html[data-telegram="true"] .hx-hero {
   letter-spacing: -0.035em;
   line-height: 1.3;
 }
-@media (min-width: 900px) {
+@media (min-width: 700px) {
   .hx-about {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     align-items: center;
@@ -1460,7 +1491,7 @@ html[data-telegram="true"] .hx-hero {
   overflow-wrap: anywhere;
   text-align: right;
 }
-@media (min-width: 900px) {
+@media (min-width: 700px) {
   .hx-contact-grid {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   }
@@ -1869,7 +1900,7 @@ html[data-telegram="true"] .hx-hero {
   font-weight: 500;
   color: var(--ink2);
 }
-@media (max-width: 47.99rem) {
+@media (max-width: 699px) {
   .hx-cap-item {
     grid-template-columns: 1fr;
   }
@@ -2028,7 +2059,7 @@ html[data-telegram="true"] .hx-hero {
   scroll-snap-align: start;
 }
 
-@media (min-width: 48rem) {
+@media (min-width: 700px) {
   .hx-tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2143,6 +2174,29 @@ html[data-telegram="true"] .hx-hero {
   .hx-cert:hover {
     transform: translateY(-6px);
     box-shadow: 0 24px 48px -28px rgba(17, 17, 17, 0.45);
+  }
+}
+@media (min-width: 700px) and (max-width: 74.99rem) {
+  .hx-cert-list {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
+  .hx-cert-item {
+    grid-column: span 2;
+  }
+  .hx-cert-item:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .hx-cert-item:nth-child(n + 4) .hx-cert-face {
+    grid-template-rows: minmax(0, 1fr);
+    aspect-ratio: 16 / 9;
+  }
+  .hx-cert-item:nth-child(n + 4) .hx-cert-face img {
+    width: auto;
+    height: 86%;
   }
 }
 @media (min-width: 75rem) {
