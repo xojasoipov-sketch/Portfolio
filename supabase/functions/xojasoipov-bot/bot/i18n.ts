@@ -7,8 +7,8 @@ import type { Language } from "../db/types.ts";
  */
 export const STRINGS = {
   uz: {
-    welcome:
-      "👋 Assalomu alaykum!\nMen Saidburxon Xojasoipovning AI yordamchisiman.\n\nSayt, Telegram bot yoki AI yordamchi kerak bo'lsa, bir gapda yozing. Kerakli narsani so'rab, so'rovingizni Saidburxonga yetkazaman.\n\nIshlarini ko'rish: 🚀 Portfolio\nO'zingiz o'rganish: 🎓 Kurslar",
+    welcome: "👋 Assalomu alaykum! Men Saidburxon Xojasoipovning AI yordamchisiman.\n\nSavolingiz bo'lsa, shu yerga yozing.",
+    portfolioPrompt: "🚀 <b>Portfolio</b>\n\nIshlarni ko'rish uchun tugmani bosing. Sizga ham sayt yoki bot kerak bo'lsa, shu yerga bir gapda yozing.",
     welcomeCourse: "👋 Assalomu alaykum! Kursga xush kelibsiz.",
     menuPortfolio: "🚀 Portfolio",
     menuAI: "🤖 AI Assistant",
@@ -16,13 +16,13 @@ export const STRINGS = {
     menuCV: "📄 CV",
     menuContact: "📞 Bog'lanish",
     menuCatalog: "📋 Xizmatlar katalogi",
-    menuCourse: "🎓 Kurslar",
+    menuCourse: "🎓 Kurs",
     menuAdmin: "⚙️ Admin panel",
     menuCabinet: "👤 Kabinetim",
     hirePrompt: "Nima kerakligini bir gapda yozing. Masalan: \"Do'konimga buyurtma oladigan bot kerak\".",
     cabHome: "👤 <b>Kabinetim</b>\n\nSo'rovlaringiz holati va darslaringiz shu yerda.",
     cabRequests: "💼 So'rovlarim",
-    cabStudy: "🎓 Kurslarim",
+    cabStudy: "🎓 Kursim",
     cabWrite: "💬 Saidburxonga yozish",
     cabNew: "➕ Yangi so'rov",
     cabBack: "⬅️ Orqaga",
@@ -59,8 +59,8 @@ export const STRINGS = {
     editPrompt: "Nimani o'zgartirmoqchisiz? Yozib qoldiring — masalan \"budjet 3000 dollar\" yoki \"muddat 1 oy\".",
   },
   en: {
-    welcome:
-      "👋 Hello!\nI'm Saidburxon Xojasoipov's AI assistant.\n\nNeed a website, a Telegram bot or an AI assistant? Describe it in one sentence. I'll ask what's needed and pass your request to Saidburxon.\n\nHis work: 🚀 Portfolio",
+    welcome: "👋 Hello! I'm Saidburxon Xojasoipov's AI assistant.\n\nIf you have a question, write it here.",
+    portfolioPrompt: "🚀 <b>Portfolio</b>\n\nTap the button to see the work. If you need a site or a bot too, describe it here in one sentence.",
     welcomeCourse: "👋 Hello! Welcome to the course (it is in Uzbek).",
     menuPortfolio: "🚀 Portfolio",
     menuAI: "🤖 AI Assistant",
@@ -68,13 +68,13 @@ export const STRINGS = {
     menuCV: "📄 CV",
     menuContact: "📞 Contact",
     menuCatalog: "📋 Services Catalog",
-    menuCourse: "🎓 Courses (in Uzbek)",
+    menuCourse: "🎓 Course (in Uzbek)",
     menuAdmin: "⚙️ Admin panel",
     menuCabinet: "👤 My account",
     hirePrompt: "Describe what you need in one sentence, e.g. \"I need a bot that takes orders for my shop\".",
     cabHome: "👤 <b>My account</b>\n\nYour requests and your lessons are here.",
     cabRequests: "💼 My requests",
-    cabStudy: "🎓 My courses",
+    cabStudy: "🎓 My course",
     cabWrite: "💬 Message Saidburxon",
     cabNew: "➕ New request",
     cabBack: "⬅️ Back",

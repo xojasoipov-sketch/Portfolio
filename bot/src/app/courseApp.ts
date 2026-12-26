@@ -172,7 +172,8 @@ async function home(user: UserRow) {
           visible,
           ownerOnly: visible && !c.published && admin,
           status: member?.status ?? "none",
-          price: saleOpen(c, card, lessons) ? c.price : null,
+          price: visible ? c.price : null, // may be known before the sale opens
+          onSale: saleOpen(c, card, lessons),
           lessons: lessons.map((l) => ({
             slot: l.slot,
             title: l.title,

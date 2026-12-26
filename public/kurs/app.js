@@ -26,6 +26,7 @@ const ICONS = {
 const tg = window.Telegram?.WebApp;
 const app = document.getElementById("app");
 const toastBox = document.getElementById("toast");
+let sheet = null; // the purchase window, while it is open
 let home = null; // the last answer that described every course
 let place = null; // where the reader left a course's list, for the way back
 let turn = 0; // a slow answer must not draw over a newer screen
@@ -56,6 +57,7 @@ const tight = (price) => price.replace(/ /g, "\u00a0"); // a price never breaks 
 
 let toastTimer;
 function toast(text) {
+  (sheet ?? document.body).append(toastBox); // an open window covers everything outside it
   toastBox.textContent = text;
   toastBox.classList.add("on");
   clearTimeout(toastTimer);
@@ -183,7 +185,7 @@ function homeScreen() {
   const open = home.courses.filter((c) => c.visible);
   const soon = home.courses.filter((c) => !c.visible);
   draw([
-    el("h1", {}, "Kurslar"),
+    el("h1", {}, "Kurs"),
     el("p", { className: "lead" }, "Har darsda bitta ish qilasiz va natijasini o'zingiz ko'rasiz."),
     ...open.map((c) => {
       const done = c.lessons.filter((l) => l.done).length;
@@ -205,7 +207,7 @@ function soonRow(c) {
   const button = el("button", { type: "button", "aria-label": `${c.title}: ochilganda xabar bering` }, icon("bell"), "Ochilganda xabar bering");
   button.addEventListener("click", () => press(button, async () => {
     home = await api("wait", { course: c.id });
-    toast("Yozib qo'ydim. Ochilganda botga xabar keladi.");
+    toast("Yozib qo'ydik. Ochilganda botga xabar keladi.");
     return route;
   }));
   return el("div", {}, picture(c.id, "pic"), el("div", {}, el("strong", {}, c.title), el("p", {}, c.tagline)),
@@ -217,12 +219,14 @@ const coverOf = (c, l) => (`${c.id}-${l.slot}` in COVERS ? `${c.id}-${l.slot}` :
 /** One lesson in the course: a cover with the title under it, or a plain row when it has no cover. */
 function lessonButton(c, l) {
   const cover = coverOf(c, l);
-  const state = l.done ? "done" : !l.ready ? "wait" : l.open ? (l.video ? "open" : "text") : "lock";
-  const words = l.done ? "Bajarildi" : !l.ready ? "Tayyorlanmoqda" : l.open ? (l.video ? "Video va matn" : "Matnli dars") : "To'liq kursda";
+  // The owner may open every written lesson, but meets the same closed door on the others.
+  const shut = !l.free && c.status !== "approved" && !(l.open && l.ready);
+  const state = l.done ? "done" : shut ? "lock" : !l.ready ? "wait" : l.video ? "open" : "text";
+  const words = l.done ? "Bajarildi" : shut ? "Yopiq" : !l.ready ? "Tayyorlanmoqda" : l.video ? "Video va matn" : "Matnli dars";
   const name = el("span", {}, el("b", {}, `${l.slot}. ${l.title}`), el("small", {}, cover && l.done && icon("done"), words));
   const onclick = () => {
-    if (!l.ready) toast("Bu dars hali tayyorlanmoqda.");
-    else if (!l.open) toast("Bu dars to'liq kursda ochiladi.");
+    if (shut) openSheet(c.id, l.slot);
+    else if (!l.ready) toast("Bu dars hali tayyorlanmoqda.");
     else go(c.id, l.slot);
   };
   if (cover) {
@@ -233,45 +237,101 @@ function lessonButton(c, l) {
       name);
   }
   return el("button", { type: "button", onclick },
-    el("span", { className: l.done ? "done" : l.open ? "" : "shut" }, icon(state)),
+    el("span", { className: l.done ? "done" : shut ? "shut" : "" }, icon(state)),
     name,
-    l.open && l.ready ? el("span", { className: "end" }, icon("next")) : null);
+    shut || l.ready ? el("span", { className: "end" }, icon("next")) : null);
 }
+
+const lessonBlock = (c, lessons) => {
+  const covered = lessons.filter((l) => coverOf(c, l));
+  const plain = lessons.filter((l) => !coverOf(c, l));
+  return [
+    covered.length > 0 && el("div", { className: "videos" }, ...covered.map((l) => lessonButton(c, l))),
+    plain.length > 0 && el("div", { className: "list" }, ...plain.map((l) => lessonButton(c, l))),
+  ];
+};
 
 function courseScreen(c) {
   const done = c.lessons.filter((l) => l.done).length;
-  const paid = c.lessons.some((l) => !l.free);
-  const told = c.status === "waitlist" || c.status === "waitpaid";
+  const paid = c.lessons.filter((l) => !l.free);
   const note = (name, text) => el("p", { className: "note" }, icon(name), text);
-  const rest = c.lessons.filter((l) => !coverOf(c, l));
-  let bar = null;
-  let about = null;
-  if (c.status === "pending") about = note("wait", "Chekingiz tekshirilmoqda. Natija botga keladi.");
-  else if (paid && c.status !== "approved") {
-    if (c.price) bar = el("button", { className: "btn", type: "button", onclick: () => go(c.id, "sotib") }, `To'liq kurs: ${tight(c.price)}`);
-    else if (told) about = note("bell", "To'liq kurs ochilganda botga xabar keladi.");
-    else {
-      bar = el("button", { className: "btn", type: "button" }, icon("bell"), "To'liq kurs ochilsa xabar bering");
-      const button = bar;
-      button.addEventListener("click", () => press(button, async () => {
-        home = await api("wait", { course: c.id });
-        toast("Yozib qo'ydim. Ochilganda botga xabar keladi.");
-        return route;
-      }));
-    }
-  }
+  const selling = c.onSale && !["approved", "pending"].includes(c.status);
   draw([
     el("h1", {}, c.title),
     el("p", { className: "lead" }, c.tagline),
     el("div", { className: "steps", "aria-hidden": "true" }, ...c.lessons.map((l) => el("i", { className: l.done ? "on" : "" }))),
     el("p", { className: "count" }, `${c.lessons.length} darsdan ${done} tasi bajarildi`),
     c.ownerOnly && note("lock", "Kurs yopiq. Uni hozir faqat siz ko'ryapsiz."),
-    el("div", { className: "videos" }, ...c.lessons.filter((l) => coverOf(c, l)).map((l) => lessonButton(c, l))),
-    rest.length > 0 && el("div", { className: "list" }, ...rest.map((l) => lessonButton(c, l))),
-    about,
+    c.status === "pending" && note("wait", "Chekingiz tekshirilmoqda. Natija botga keladi."),
+    paid.length > 0 && el("h2", {}, "Bepul darslar"),
+    ...lessonBlock(c, c.lessons.filter((l) => l.free)),
+    paid.length > 0 && el("h2", {}, "To'liq kurs"),
+    ...lessonBlock(c, paid),
     el("div", { className: "stack" }, help()),
-  ], bar);
+  ], selling && el("button", { className: "btn", type: "button", onclick: () => openSheet(c.id) }, `To'liq kurs: ${tight(c.price)}`));
   if (place?.id === c.id) scrollTo(0, place.y);
+}
+
+// ---- the purchase window ---------------------------------------------------
+/** What a closed lesson costs and one thing to do about it. slot = the lesson that was tapped. */
+function openSheet(id, slot) {
+  const c = home.courses.find((x) => x.id === id);
+  const paid = c.lessons.filter((l) => !l.free);
+  const tapped = paid.find((l) => l.slot === slot);
+  const told = c.status === "waitlist" || c.status === "waitpaid";
+  // iPhones before iOS 15.4 have no such window.
+  if (!window.HTMLDialogElement) return c.onSale ? go(id, "sotib") : toast("Bu dars to'liq kursda ochiladi.");
+  const close = () => sheet?.close();
+  const main = (text, onclick) => el("button", { className: "btn", type: "button", onclick }, text);
+  let line;
+  let button;
+  let later = true;
+  if (c.status === "pending") {
+    line = "Chekingiz tekshirilmoqda. Natija botga keladi.";
+    button = main("Tushunarli", close);
+    later = false;
+  } else if (c.onSale) {
+    line = "Bir marta to'laysiz, hamma darslar ochiladi.";
+    button = main("Sotib olish", () => {
+      close();
+      go(id, "sotib");
+    });
+  } else if (told) {
+    line = "Yozib qo'ydik. Sotuv ochilganda botga xabar keladi.";
+    button = main("Tushunarli", close);
+    later = false;
+  } else {
+    line = "Sotuv hali ochilmagan. Ochilganda botga yozamiz.";
+    button = main("Ochilganda xabar bering", () => press(button, async () => {
+      home = await api("wait", { course: id });
+      if (sheet) openSheet(id, slot); // the same window, now with the promise kept
+    }));
+  }
+  const body = [
+    el("h2", { id: "sheet-title" }, tapped ? "Bu dars to'liq kursda" : "To'liq kurs"),
+    el("p", { className: "lead" }, `Ichida ${paid.length} ta dars:`),
+    el("ul", {}, ...paid.map((l) => el("li", { className: l === tapped ? "tapped" : "" }, icon("check"), l.title))),
+    el("p", { className: "price" }, el("span", {}, "Narxi"), el("b", {}, c.price ? tight(c.price) : "Tez orada aytamiz")),
+    el("p", { className: "lead", role: "status" }, line),
+    el("div", { className: "stack" }, button, later && el("button", { className: "btn quiet", type: "button", onclick: close }, "Hozir emas")),
+  ];
+  if (sheet) {
+    sheet.replaceChildren(...body);
+    button.focus({ preventScroll: true });
+    return;
+  }
+  const box = el("dialog", { className: "sheet", "aria-labelledby": "sheet-title", onclick: (e) => e.target === box && close() }, ...body);
+  box.addEventListener("close", () => {
+    sheet = null;
+    document.body.append(toastBox);
+    box.remove();
+    backButton();
+  });
+  document.body.append(box);
+  sheet = box;
+  box.showModal();
+  box.scrollTop = 0; // focusing the button may have scrolled a long list
+  backButton();
 }
 
 async function lessonScreen(c, slot) {
@@ -362,17 +422,34 @@ function go(course, part, replace = false) {
   route();
 }
 function up() {
+  if (sheet) return sheet.close();
   const [course, part] = location.hash.slice(1).split("/");
   history.replaceState(null, "", part ? `#${course}` : "#");
   route();
 }
+/** With one course open there is nothing to choose: the app starts inside it. */
+function onlyCourse() {
+  const open = home.courses.filter((c) => c.visible && !c.ownerOnly);
+  return open.length === 1 ? open[0] : null;
+}
+function backButton() {
+  const [id, part] = location.hash.slice(1).split("/");
+  const start = !id || (!part && id === onlyCourse()?.id);
+  if (sheet || !start) tg.BackButton?.show();
+  else tg.BackButton?.hide();
+}
 function route() {
   turn++;
   if (!home) return;
-  const [id, part] = location.hash.slice(1).split("/");
+  sheet?.close();
+  const at = () => location.hash.slice(1).split("/");
+  let [id, part] = at();
+  if (!home.courses.some((c) => c.id === id && c.visible)) {
+    history.replaceState(null, "", `#${onlyCourse()?.id ?? ""}`);
+    [id, part] = at();
+  }
   const course = home.courses.find((c) => c.id === id && c.visible);
-  if (course) tg.BackButton?.show();
-  else tg.BackButton?.hide();
+  backButton();
   if (!course) {
     place = null;
     return homeScreen();
@@ -416,7 +493,7 @@ if (tg?.initData) {
 } else {
   document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   draw([
-    el("div", { className: "state" }, el("h1", {}, "Kurslar Telegram botda ochiladi"),
+    el("div", { className: "state" }, el("h1", {}, "Kurs Telegram botda ochiladi"),
       el("p", { className: "lead" }, "Darslar va natijangiz sizning Telegram akkauntingizga bog'lanadi."),
       el("a", { className: "btn", href: BOT }, "Botni ochish")),
   ]);

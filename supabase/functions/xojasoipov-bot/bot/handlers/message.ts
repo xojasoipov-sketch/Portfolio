@@ -44,6 +44,19 @@ for (const lang of ["uz", "en"] as const) {
   MENU_LOOKUP[t(lang, "menuCabinet")] = "cabinet";
   MENU_LOOKUP[t(lang, "menuAdmin")] = "admin";
 }
+// The names before 2026-12-26: a phone keeps the old keyboard until its next /start.
+MENU_LOOKUP["🎓 Kurslar"] = "course";
+MENU_LOOKUP["🎓 Courses (in Uzbek)"] = "course";
+/** The same things asked for by name, typed by hand. */
+const WORDS = new Map<string, (typeof MENU_LOOKUP)[string]>([
+  ["kurs", "course"],
+  ["kurslar", "course"],
+  ["portfolio", "portfolio"],
+  ["cv", "cv"],
+  ["katalog", "catalog"],
+  ["kabinet", "cabinet"],
+  ["kabinetim", "cabinet"],
+]);
 
 export async function handleTextMessage(ctx: Context, user: UserRow) {
   const text = ctx.message?.text;
@@ -79,6 +92,8 @@ export async function handleTextMessage(ctx: Context, user: UserRow) {
   }
 
   if (menuAction) return handleMenuAction(ctx, user, menuAction);
+  const word = WORDS.get(text.trim().toLowerCase().replace(/[.!?]+$/, ""));
+  if (word) return handleMenuAction(ctx, user, word);
 
   if (looksLikeSpam(text)) return; // silently drop obvious spam, no engagement signal to give it
 
@@ -92,7 +107,7 @@ async function handleMenuAction(
 ) {
   const lang = user.language;
   switch (action) {
-    // The button only ever renders for an admin (mainMenuKeyboard), but the
+    // The button is on admins' older keyboards only (now /admin), and the
     // tap is re-checked anyway -- same caution as every "adm:"/"admin_*"
     // callback: admin status can be revoked after the keyboard was sent, and
     // a forwarded button press shouldn't be trusted just because it exists.
@@ -103,7 +118,7 @@ async function handleMenuAction(
     }
     case "portfolio":
       await trackEvent(user.id, "mini_app_open");
-      await ctx.reply(t(lang, "menuPortfolio"), { reply_markup: portfolioKeyboard(lang) });
+      await ctx.reply(t(lang, "portfolioPrompt"), { parse_mode: "HTML", reply_markup: portfolioKeyboard(lang) });
       return;
     case "catalog":
       await trackEvent(user.id, "catalog_open");

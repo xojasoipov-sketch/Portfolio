@@ -160,9 +160,8 @@ describe("admin panel", () => {
   });
 });
 
-it("everyone has the cabinet, only the owner has the panel", () => {
-  const texts = (admin: boolean) => mainMenuKeyboard("uz", admin, false).keyboard.flat().map((b: any) => b.text ?? b);
-  expect(texts(false)).toContain("👤 Kabinetim");
-  expect(texts(false)).not.toContain("⚙️ Admin panel");
-  expect(texts(true)).toContain("⚙️ Admin panel");
+it("the menu has two buttons, and the course only while one is open", () => {
+  const texts = (open: boolean) => mainMenuKeyboard("uz", open).keyboard.flat().map((b: any) => b.text ?? b);
+  expect(texts(true)).toEqual(["🎓 Kurs", "🚀 Portfolio"]);
+  expect(texts(false)).toEqual(["🚀 Portfolio"]);
 });

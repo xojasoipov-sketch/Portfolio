@@ -47,7 +47,7 @@ async function courseFacts(): Promise<unknown[]> {
             about: c.tagline,
             lessons: lessons.map((l) => ({ title: l.title, free: l.is_free })),
             price: saleOpen(c, card, lessons) ? c.price : "To'liq kurs hali sotuvda emas",
-            how: 'Menyudagi "🎓 Kurslar" tugmasi',
+            how: 'Menyudagi "🎓 Kurs" tugmasi, u kurs ilovasini ochadi',
           };
         }),
     );
