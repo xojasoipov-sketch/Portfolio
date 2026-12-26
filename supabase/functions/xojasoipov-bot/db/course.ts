@@ -20,6 +20,8 @@ export interface CourseLesson {
   is_free: boolean;
   /** A Telegram file_id, or a public https address Telegram can fetch once. */
   video: string | null;
+  /** The guide under the lesson: a Telegram file_id or a public https address. */
+  pdf: string | null;
 }
 
 /** waitlist = tell me when the course opens; waitpaid = the free lessons are open, tell me when the rest is on sale. */
@@ -37,6 +39,8 @@ export interface CourseMember {
   receipt_file_id: string | null;
   receipt_unique_id: string | null;
   done: number[];
+  /** The option chosen for each welcome question, in order. */
+  answers: number[];
 }
 
 /** The owner's card, shown to buyers. One card for every course. */
@@ -96,9 +100,22 @@ export async function listLessons(courseId: string): Promise<CourseLesson[]> {
 export async function updateLesson(
   courseId: string,
   slot: number,
-  patch: Partial<Pick<CourseLesson, "title" | "body" | "video">>,
+  patch: Partial<Pick<CourseLesson, "title" | "body" | "video" | "pdf" | "is_free">>,
 ): Promise<void> {
   const { error } = await db.from("xbot_course_lessons").update(patch).eq("course_id", courseId).eq("slot", slot);
+  if (error) throw error;
+}
+
+/** Adds a paid, still empty lesson after the last one and returns its number. */
+export async function addLesson(courseId: string, title: string): Promise<number> {
+  const slot = Math.max(0, ...(await listLessons(courseId)).map((l) => l.slot)) + 1;
+  const { error } = await db.from("xbot_course_lessons").insert({ course_id: courseId, slot, title, body: "", is_free: false });
+  if (error) throw error;
+  return slot;
+}
+
+export async function deleteLesson(courseId: string, slot: number): Promise<void> {
+  const { error } = await db.from("xbot_course_lessons").delete().eq("course_id", courseId).eq("slot", slot);
   if (error) throw error;
 }
 
@@ -172,6 +189,32 @@ export async function markDone(member: CourseMember, slot: number): Promise<void
     .eq("user_id", member.user_id)
     .eq("course_id", member.course_id);
   if (error) throw error;
+}
+
+export async function saveAnswers(member: CourseMember, answers: number[]): Promise<void> {
+  const { error } = await db
+    .from("xbot_course_members")
+    .update({ answers })
+    .eq("user_id", member.user_id)
+    .eq("course_id", member.course_id);
+  if (error) throw error;
+}
+
+/** Everybody's answers to the welcome questions. */
+export async function listAnswers(courseId: string): Promise<number[][]> {
+  const all: number[][] = [];
+  const PAGE = 1000; // Supabase returns at most this many rows per request
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await db
+      .from("xbot_course_members")
+      .select("user_id,answers")
+      .eq("course_id", courseId)
+      .order("user_id")
+      .range(from, from + PAGE - 1);
+    if (error) throw error;
+    all.push(...(data ?? []).map((m) => (m.answers ?? []) as number[]));
+    if ((data ?? []).length < PAGE) return all.filter((a) => a.length > 0);
+  }
 }
 
 /** The purchase a loose photo or file belongs to: the one this person touched last. */

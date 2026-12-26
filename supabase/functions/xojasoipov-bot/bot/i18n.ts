@@ -8,7 +8,8 @@ import type { Language } from "../db/types.ts";
 export const STRINGS = {
   uz: {
     welcome:
-      "👋 Assalomu alaykum!\nMen Saidburxon Xojasoipovning personal AI assistantiman.\nLoyiha, hamkorlik yoki Saidburxonning ishlari haqida istalgan savolingizni berishingiz mumkin.",
+      "👋 Assalomu alaykum!\nMen Saidburxon Xojasoipovning AI yordamchisiman.\n\nSayt, Telegram bot yoki AI yordamchi kerak bo'lsa, bir gapda yozing. Kerakli narsani so'rab, so'rovingizni Saidburxonga yetkazaman.\n\nIshlarini ko'rish: 🚀 Portfolio\nO'zingiz o'rganish: 🎓 Kurslar",
+    welcomeCourse: "👋 Assalomu alaykum! Kursga xush kelibsiz.",
     menuPortfolio: "🚀 Portfolio",
     menuAI: "🤖 AI Assistant",
     menuHire: "💼 Loyiha taklif qilish",
@@ -59,7 +60,8 @@ export const STRINGS = {
   },
   en: {
     welcome:
-      "👋 Hello!\nI'm Saidburxon Xojasoipov's personal AI assistant.\nAsk me anything about his work, projects, or collaboration.",
+      "👋 Hello!\nI'm Saidburxon Xojasoipov's AI assistant.\n\nNeed a website, a Telegram bot or an AI assistant? Describe it in one sentence. I'll ask what's needed and pass your request to Saidburxon.\n\nHis work: 🚀 Portfolio",
+    welcomeCourse: "👋 Hello! Welcome to the course (it is in Uzbek).",
     menuPortfolio: "🚀 Portfolio",
     menuAI: "🤖 AI Assistant",
     menuHire: "💼 Hire Me",

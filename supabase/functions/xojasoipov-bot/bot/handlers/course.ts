@@ -10,9 +10,11 @@ import {
   type Course,
   type CourseLesson,
   type CourseMember,
+  addLesson,
   cacheLessonVideo,
   canOpen,
   canSee,
+  deleteLesson,
   ensureMember,
   getCourse,
   getCourseCard,
@@ -33,6 +35,7 @@ import {
 import type { UserRow } from "../../db/types.ts";
 import { t } from "../i18n.ts";
 import { COURSE_APP_URL } from "../keyboards.ts";
+import { COURSE_LINK, answerQuestion, answersReport } from "./courseWelcome.ts";
 import { getUserById, isAdmin } from "../../db/users.ts";
 import { escapeTelegramHtml } from "../../security/validation.ts";
 import { entitiesToHtml } from "../../utils/entitiesToHtml.ts";
@@ -166,10 +169,9 @@ async function showLesson(ctx: Context, user: UserRow, courseId: string, slot: n
   await ctx.answerCallbackQuery();
 
   const title = `<b>${slot}-dars. ${escapeTelegramHtml(lesson.title)}</b>`;
-  const kb = new InlineKeyboard()
-    .text("✅ Bajardim", `crs:d:${courseId}:${slot}`)
-    .row()
-    .text("⬅️ Darslar", `crs:c:${courseId}`);
+  const kb = new InlineKeyboard();
+  if (lesson.pdf) kb.text("📄 PDF qo'llanma", `crs:p:${courseId}:${slot}`).row();
+  kb.text("✅ Bajardim", `crs:d:${courseId}:${slot}`).row().text("⬅️ Darslar", `crs:c:${courseId}`);
   const text = lesson.body.trim();
   // protect_content: a paid lesson can't be forwarded or saved with one tap.
   const common = { parse_mode: "HTML" as const, protect_content: !lesson.is_free };
@@ -201,6 +203,33 @@ async function showLesson(ctx: Context, user: UserRow, courseId: string, slot: n
   }
   if (videoFailed) await ctx.reply("Video hozir yuborilmadi. Birozdan so'ng darsni qayta oching.");
   await recordOpen(user, courseId, slot);
+}
+
+/**
+ * The lesson's guide, as a file. Not protected even when paid: it is made to be
+ * saved and handed to Claude, which a protected file would not allow.
+ */
+export async function sendGuide(api: Context["api"], user: UserRow, lesson: CourseLesson): Promise<boolean> {
+  try {
+    await api.sendDocument(user.telegram_user_id, lesson.pdf!, {
+      caption: `📄 <b>${lesson.slot}-dars qo'llanmasi</b>\n\nFaylni Claude'ga biriktiring va yozing: «Shu qo'llanma bo'yicha menga yasab ber». Qolganini u o'zi so'raydi.`,
+      parse_mode: "HTML",
+    });
+  } catch (err) {
+    logger.error({ err: errorText(err), courseId: lesson.course_id, slot: lesson.slot }, "lesson guide not sent");
+    return false;
+  }
+  if (!(await userIsAdmin(user))) await trackEvent(user.id, "course_guide", { course: lesson.course_id, slot: lesson.slot });
+  return true;
+}
+
+async function showGuide(ctx: Context, user: UserRow, courseId: string, slot: number): Promise<void> {
+  const lesson = await openLesson(ctx, user, courseId, slot);
+  if (!lesson) return;
+  await ctx.answerCallbackQuery();
+  if (!lesson.pdf || !(await sendGuide(ctx.api, user, lesson))) {
+    await ctx.reply("Qo'llanma hozir yuborilmadi. Birozdan so'ng qayta urinib ko'ring.");
+  }
 }
 
 async function finishLesson(ctx: Context, user: UserRow, courseId: string, slot: number): Promise<void> {
@@ -274,8 +303,12 @@ export async function handleReceipt(ctx: Context, user: UserRow): Promise<void> 
   const photo = ctx.message?.photo?.at(-1);
   const file = photo ?? ctx.message?.document;
   if (!file) return;
-  if ((await getAdminSession(user.telegram_user_id))?.action === "crs_video") {
-    await ctx.reply("Bu video emas yoki fayl bo'lib keldi. Uni oddiy video qilib yuboring.", { reply_markup: cancelKb() });
+  const awaited = (await getAdminSession(user.telegram_user_id))?.action;
+  if (awaited === "crs_video" || awaited === "crs_pdf") {
+    await ctx.reply(
+      awaited === "crs_pdf" ? "Bu PDF emas. PDF faylni yuboring." : "Bu video emas yoki fayl bo'lib keldi. Uni oddiy video qilib yuboring.",
+      { reply_markup: cancelKb() },
+    );
     return;
   }
 
@@ -379,6 +412,8 @@ export async function handleCourseCallback(ctx: Context, user: UserRow, data: st
   const [, route, courseId = "", slot] = data.split(":");
   if (route === "l") return showLesson(ctx, user, courseId, Number(slot));
   if (route === "d") return finishLesson(ctx, user, courseId, Number(slot));
+  if (route === "p") return showGuide(ctx, user, courseId, Number(slot));
+  if (route === "q") return answerQuestion(ctx, user, Number(courseId), Number(slot));
   if (route === "wait") return joinWaitlist(ctx, user, courseId);
   if (route === "buy") return startPurchase(ctx, user, courseId);
   await ctx.answerCallbackQuery();
@@ -452,6 +487,10 @@ async function showAdminCourse(ctx: Context, id: string, edit: boolean): Promise
     .text("💵 Narx", `adm:crs:price:${id}`)
     .text("📚 Darslar", `adm:crs:ls:${id}`)
     .row();
+  if (await answersReport(id)) {
+    lines.push("", `🔗 Kanal uchun havola: ${COURSE_LINK}`);
+    kb.text("📝 So'rovnoma javoblari", `adm:crs:an:${id}`).row();
+  }
   if (pending.length > 0) kb.text(`🧾 Cheklarni ko'rish (${pending.length})`, `adm:crs:rc:${id}`).row();
   if (ready > 0) kb.text(`🔔 Kutayotgan ${ready} kishiga yozish`, `adm:crs:nw:${id}`).row();
   await show(ctx, lines.join("\n"), kb.text("⬅️ Kurslar", "adm:crs"), edit);
@@ -462,6 +501,7 @@ async function showAdminLessons(ctx: Context, id: string): Promise<void> {
   for (const l of await listLessons(id)) {
     kb.text(`${hasContent(l) ? "✅" : "🛠"} ${l.slot}. ${l.title}${l.is_free ? " (bepul)" : ""}`, `adm:crs:e:${id}:${l.slot}`).row();
   }
+  kb.text("➕ Yangi dars", `adm:crs:add:${id}`).row();
   await show(ctx, "📚 <b>Darslar</b>\n\nO'zgartirish uchun darsni tanlang:", kb.text("⬅️ Orqaga", `adm:crs:c:${id}`), true);
 }
 
@@ -474,8 +514,14 @@ async function showAdminLesson(ctx: Context, id: string, slot: number, edit: boo
     .text("📝 Matni", `adm:crs:b:${at}`)
     .row()
     .text(lesson.video ? "🎬 Videoni almashtirish" : "🎬 Video qo'shish", `adm:crs:v:${at}`)
+    .row()
+    .text(lesson.pdf ? "📄 PDFni almashtirish" : "📄 PDF qo'shish", `adm:crs:pdf:${at}`)
+    .row()
+    .text(lesson.is_free ? "🔒 Pullik qilish" : "🎁 Bepul qilish", `adm:crs:free:${at}:${lesson.is_free ? 0 : 1}`)
     .row();
+  // Only an empty one can go: nobody has opened, finished or bought it.
   if (hasContent(lesson)) kb.text("👀 Darsni ko'rish", `crs:l:${at}`).row();
+  else kb.text("🗑 Bo'sh darsni o'chirish", `adm:crs:del:${at}`).row();
   await show(
     ctx,
     [
@@ -484,6 +530,8 @@ async function showAdminLesson(ctx: Context, id: string, slot: number, edit: boo
       `Turi: ${lesson.is_free ? "bepul" : "to'liq kursda"}`,
       `Matn: ${lesson.body.trim() ? "bor" : "yo'q"}`,
       `Video: ${lesson.video ? "bor" : "yo'q"}`,
+      `PDF: ${lesson.pdf ? "bor" : "yo'q"}`,
+      ...(hasContent(lesson) || lesson.is_free ? [] : ["", "Matn yoki video qo'yilmaguncha to'liq kurs sotilmaydi."]),
     ].join("\n"),
     kb.text("⬅️ Darslar", `adm:crs:ls:${id}`),
     edit,
@@ -589,12 +637,29 @@ export async function handleCourseAdminCallback(ctx: Context, parts: string[]): 
   if (route === "t") return ask("crs_title", `${b}-darsning yangi nomini yozing:`);
   if (route === "b") return ask("crs_body", `${b}-dars matnini bitta xabar qilib yuboring (${MAX_LESSON_BODY} belgigacha):`);
   if (route === "v") return ask("crs_video", `${b}-dars videosini shu yerga yuboring:`);
+  if (route === "pdf") return ask("crs_pdf", `${b}-darsning PDF qo'llanmasini fayl qilib yuboring (20 MB gacha):`);
+  if (route === "add") return ask("crs_add", "Yangi darsning nomini yozing (50 belgigacha):");
   if (route === "nwy") return notifyWaitlist(ctx, a);
+  if (route === "free") {
+    await updateLesson(a, Number(b), { is_free: c === "1" });
+    await ctx.answerCallbackQuery({ text: c === "1" ? "Endi bepul" : "Endi to'liq kursda" });
+    return showAdminLesson(ctx, a, Number(b), true);
+  }
+  if (route === "del") {
+    const lesson = (await listLessons(a)).find((l) => l.slot === Number(b));
+    const empty = lesson && !hasContent(lesson);
+    if (empty) await deleteLesson(a, lesson.slot);
+    await ctx.answerCallbackQuery({ text: empty ? "O'chirildi" : "Bu dars bo'sh emas, o'chirilmadi" });
+    return showAdminLessons(ctx, a);
+  }
 
   await ctx.answerCallbackQuery();
   if (route === "c") return showAdminCourse(ctx, a, true);
   if (route === "ls") return showAdminLessons(ctx, a);
   if (route === "rc") return resendReceipts(ctx, a);
+  if (route === "an") {
+    return show(ctx, (await answersReport(a)) ?? "Bu kursda so'rovnoma yo'q.", new InlineKeyboard().text("⬅️ Orqaga", `adm:crs:c:${a}`), true);
+  }
   if (route === "e") return showAdminLesson(ctx, a, Number(b), true);
   if (route === "nw") {
     const count = (await peopleToTell(a)).length;
@@ -640,8 +705,15 @@ export async function processCourseSessionText(
       await showAdminCourses(ctx, false);
       return true;
     case "crs_title":
+    case "crs_add":
       if (text.length < 3 || text.length > 50) {
         await ctx.reply("Nom 3 tadan 50 belgigacha bo'lsin. Qayta yozing:");
+        return true;
+      }
+      if (session.action === "crs_add") {
+        const added = await addLesson(id, text);
+        await clearAdminSession(adminId);
+        await showAdminLesson(ctx, id, added, false);
         return true;
       }
       await updateLesson(id, slot, { title: text });
@@ -658,6 +730,9 @@ export async function processCourseSessionText(
     case "crs_video":
       await ctx.reply("Video kutyapman. Matn emas, videoning o'zini yuboring.", { reply_markup: cancelKb() });
       return true;
+    case "crs_pdf":
+      await ctx.reply("PDF kutyapman. Matn emas, faylning o'zini yuboring.", { reply_markup: cancelKb() });
+      return true;
     default:
       return false;
   }
@@ -666,17 +741,18 @@ export async function processCourseSessionText(
   return true;
 }
 
-/** A video from the admin right after "🎬 Video qo'shish". Returns whether it was one. */
-export async function handleLessonVideo(ctx: Context, user: UserRow): Promise<boolean> {
+/** The video or PDF the admin was just asked for. Returns whether it was one. */
+export async function handleLessonFile(ctx: Context, user: UserRow): Promise<boolean> {
   const video = ctx.message?.video;
-  if (!video || ctx.chat?.type !== "private" || !(await userIsAdmin(user))) return false;
+  const pdf = ctx.message?.document?.mime_type === "application/pdf" ? ctx.message.document : undefined;
+  if (!(video || pdf) || ctx.chat?.type !== "private" || !(await userIsAdmin(user))) return false;
   const session = await getAdminSession(user.telegram_user_id);
-  if (session?.action !== "crs_video") return false;
+  if (session?.action !== (video ? "crs_video" : "crs_pdf")) return false;
   const id = String(session.context.course);
   const slot = Number(session.context.slot);
-  await updateLesson(id, slot, { video: video.file_id });
+  await updateLesson(id, slot, video ? { video: video.file_id } : { pdf: pdf!.file_id });
   await clearAdminSession(user.telegram_user_id);
-  await ctx.reply("✅ Video saqlandi.");
+  await ctx.reply(video ? "✅ Video saqlandi." : "✅ PDF saqlandi.");
   await showAdminLesson(ctx, id, slot, false);
   return true;
 }

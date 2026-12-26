@@ -7,6 +7,7 @@ import { mainMenuKeyboard } from "../keyboards.js";
 import { t } from "../i18n.js";
 import { listCourses } from "../../db/course.js";
 import { showCourses } from "../handlers/course.js";
+import { showWelcome } from "../handlers/courseWelcome.js";
 
 const KNOWN_SOURCES: Source[] = ["instagram", "qr", "website", "telegram", "direct", "other"];
 
@@ -33,8 +34,10 @@ export async function handleStart(ctx: Context, user: UserRow) {
     // Only decides one menu button; the greeting must not depend on it.
     listCourses().catch(() => []),
   ]);
-  await ctx.reply(t(user.language, "welcome"), {
+  const forCourse = COURSE_PAYLOAD.test(payload);
+  // The menu can only travel with a message of its own, so both greetings carry it.
+  await ctx.reply(t(user.language, forCourse ? "welcomeCourse" : "welcome"), {
     reply_markup: mainMenuKeyboard(user.language, admin, courses.some((c) => c.published)),
   });
-  if (COURSE_PAYLOAD.test(payload)) await showCourses(ctx, user);
+  if (forCourse && !(await showWelcome(ctx, user))) await showCourses(ctx, user);
 }
