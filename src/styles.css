@@ -786,7 +786,8 @@ body {
 .cv-facts {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0 1rem;
   margin: 0;
   border-block: 1px solid rgba(5, 5, 5, 0.14);
 }
@@ -845,6 +846,37 @@ body {
   margin: 0.1rem 0 0;
   font-weight: 600;
   color: var(--ed-red);
+}
+.cv-metric {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.4rem;
+  margin: 0.55rem 0 0;
+  font-size: 0.92rem;
+}
+.cv-metric strong {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+.cv-metric span {
+  margin-left: auto;
+  font-size: 0.85rem;
+  color: var(--ed-gray-tx);
+}
+.cv-teach {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.75rem 1.5rem;
+  padding: 1.25rem 1.5rem 1.4rem;
+  border: 1px solid rgba(5, 5, 5, 0.14);
+  border-radius: 1.1rem;
+  break-inside: avoid;
+}
+.cv-teach .cv-project-title {
+  margin-top: 0;
 }
 .cv-points {
   display: grid;

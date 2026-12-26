@@ -1,6 +1,10 @@
 /**
  * CV content.
  *
+ * Counts (tests, migrations, endpoints, tables) and the start months were read
+ * from the projects' own repositories on 2026-12-26 and rounded down; the
+ * start month is the first commit. Recount before raising any of them.
+ *
  * Every fact here traces back to something already published on this site or
  * in the bot's approved knowledge base (src/data/projects.ts,
  * bot/src/ai/knowledgeData.ts). Nothing is invented: there is deliberately no
@@ -25,7 +29,7 @@ export const CV_PROFILE = {
   // (bot/src/ai/systemPrompt.ts), so printing it on the CV would be the site
   // leaking what the bot guards. Restore a `site` field once a neutral domain exists.
   summary:
-    "Biznesga kunda ishlaydigan mahsulotlar quraman: AI agentlar, CRM, Telegram ilovalar va avtomatlashtirish. Har ish muammoni audit qilishdan boshlanadi va ishga tushirish bilan tugaydi.",
+    "AI agentlar, CRM, Telegram ilovalar va avtomatlashtirish tizimlarini g'oyadan ishga tushirishgacha o'zim quraman. Kodni avtomat testlar bilan tekshiraman va Claude bilan ilova qurishni o'rgataman.",
 } as const;
 
 export interface CvProject {
@@ -33,6 +37,10 @@ export interface CvProject {
   id: string;
   title: string;
   role: string;
+  /** First commit in the project's repository. */
+  since: string;
+  /** The strongest countable fact, printed large. */
+  metric: { value: string; label: string };
   points: string[];
   link?: string;
 }
@@ -43,6 +51,8 @@ export const CV_PROJECTS: CvProject[] = [
     id: "prime-os",
     title: "PRIME OS",
     role: "O'zbek tilidagi AI operatsion tizim",
+    since: "2026-yil oktabr",
+    metric: { value: "3 400+", label: "avtomat test" },
     points: [
       "Bitta buyruqni rejalaydi, 25+ agent bilan bajaradi, natijani tekshiradi",
       "O'zbek, rus va ingliz tilida, ovoz bilan ishlaydi",
@@ -54,10 +64,12 @@ export const CV_PROJECTS: CvProject[] = [
     id: "hisobim",
     title: "HISOBIM AI",
     role: "Telegram'dagi AI buxgalter",
+    since: "2026-yil oktabr",
+    metric: { value: "190+", label: "avtomat test" },
     points: [
       "Ovozli xabardan kirim, chiqim va qarzlarni ajratadi",
       "Hisobni AI emas, backend va PostgreSQL aniq sanaydi",
-      "Telegram Mini App va o'rnatiladigan ilova (PWA)",
+      "Har o'zgarish CI'da 5 tekshiruvdan o'tadi: tip, lint, test, build, xavfsizlik",
     ],
     link: "hisobimai.uz",
   },
@@ -65,10 +77,12 @@ export const CV_PROJECTS: CvProject[] = [
     id: "sadiprime",
     title: "SadiPrime",
     role: "O'quv markazlari uchun CRM",
+    since: "2026-yil iyul",
+    metric: { value: "47", label: "API endpoint" },
     points: [
       "O'qituvchi, guruh, o'quvchi, davomat va to'lovlar bir joyda",
       "Ko'p markazli tizim: har markaz ma'lumoti alohida",
-      "Obunalar uchun super-admin paneli",
+      "12 jadvalli baza, obunalar uchun super-admin paneli",
     ],
     link: "sadiprime-tizim.uz",
   },
@@ -76,6 +90,8 @@ export const CV_PROJECTS: CvProject[] = [
     id: "dli",
     title: "DLI Shop",
     role: "Telegram ichidagi do'kon",
+    since: "2026-yil iyul",
+    metric: { value: "14", label: "baza migratsiyasi" },
     points: [
       "Katalog, filtr, tayyor looklar, savat va buyurtma",
       "Buyurtma va to'lov cheki operator botga keladi",
@@ -87,6 +103,8 @@ export const CV_PROJECTS: CvProject[] = [
     id: "sahna-studio",
     title: "Sahna Studio",
     role: "Google Flow uchun Chrome kengaytma",
+    since: "2026-yil oktabr",
+    metric: { value: "3", label: "AI provayder ulangan" },
     points: [
       "Video promptlarni navbat bilan o'zi yuboradi",
       "Chiqmagan sahnani avtomatik qayta yuboradi",
@@ -96,13 +114,27 @@ export const CV_PROJECTS: CvProject[] = [
     id: "portfolio",
     title: "Portfolio va kurs",
     role: "Sayt, AI bot va kurs mini-ilovasi",
+    since: "2026-yil avgust",
+    metric: { value: "80+", label: "avtomat test" },
     points: [
       "Mijozga javob beradigan Telegram bot",
-      "Bot ichida 8 darslik kurs",
+      "To'lov cheki egasi tasdig'idan keyin darslarni ochadi",
     ],
     link: "t.me/Xojasoipovbot",
   },
 ];
+
+/** The course that runs inside the bot (public/kurs). */
+export const CV_TEACHING = {
+  title: "Claude bilan bot va sayt",
+  role: "Kurs muallifi",
+  points: [
+    "8 dars: kod yozmasdan sahifa va Telegram bot qurish",
+    "Video darslar va PDF qo'llanmalar, birinchi 3 dars bepul",
+    "Kurs uchun alohida ilova: darslar, to'lov va tasdiqlash bot ichida",
+  ],
+  link: "t.me/Xojasoipovbot",
+} as const;
 
 export interface CvSkillGroup {
   group: string;

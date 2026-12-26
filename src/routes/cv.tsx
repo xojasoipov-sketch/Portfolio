@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CV_PROFILE, CV_PROJECTS, CV_SKILLS } from "@/data/cv";
+import { CV_PROFILE, CV_PROJECTS, CV_SKILLS, CV_TEACHING } from "@/data/cv";
 import { CERTIFICATES } from "@/data/certificates";
 import { PROJECTS } from "@/data/projects";
 import { CLOSEUP } from "@/components/home/media";
@@ -29,6 +29,7 @@ function Cv() {
         <TopBar />
         <Header />
         <Projects />
+        <Teaching />
         <Certificates />
         <Skills />
       </div>
@@ -37,6 +38,8 @@ function Cv() {
 }
 
 const CV_PDF = asset("Saidburxon-Xojasoipov-CV.pdf");
+/** One plain column in English, for recruiters' parsing systems (ATS). */
+const CV_PDF_EN = asset("Saidburxon-Xojasoipov-CV-EN.pdf");
 
 /** Screen-only controls; hidden when printing or saving to PDF. */
 function TopBar() {
@@ -52,6 +55,9 @@ function TopBar() {
         <button type="button" className="ed-btn" onClick={() => window.print()}>
           Chop etish
         </button>
+        <a className="ed-btn" href={CV_PDF_EN} download>
+          English / ATS
+        </a>
         <a
           className="ed-btn"
           href={CV_PDF}
@@ -72,7 +78,8 @@ function TopBar() {
 const FACTS = [
   { value: PROJECTS.length, label: "loyiha" },
   { value: CERTIFICATES.length, label: "sertifikat" },
-  { value: "3–7", label: "kunda birinchi natija" },
+  { value: "3 600+", label: "avtomat test yozilgan" },
+  { value: "8", label: "darslik mualliflik kursi" },
 ];
 
 function Header() {
@@ -105,7 +112,9 @@ function Header() {
             <a href={`mailto:${CV_PROFILE.email}`}>{CV_PROFILE.email}</a>
           </li>
           <li>
-            <a href={`https://www.${CV_PROFILE.linkedin}/`}>LinkedIn</a>
+            <a href={`https://www.${CV_PROFILE.linkedin}/`}>
+              {CV_PROFILE.linkedin}
+            </a>
           </li>
           <li>{CV_PROFILE.location}</li>
         </ul>
@@ -155,6 +164,10 @@ function Projects() {
               )}
               <h3 className="cv-project-title">{item.title}</h3>
               <p className="cv-project-role">{item.role}</p>
+              <p className="cv-metric">
+                <strong>{item.metric.value}</strong> {item.metric.label}
+                <span>{item.since}dan</span>
+              </p>
               <ul className="cv-points">
                 {item.points.map((point) => (
                   <li key={point}>{point}</li>
@@ -172,6 +185,27 @@ function Projects() {
           );
         })}
       </ul>
+    </Section>
+  );
+}
+
+function Teaching() {
+  return (
+    <Section title="O'qitish">
+      <div className="cv-teach">
+        <div>
+          <h3 className="cv-project-title">{CV_TEACHING.title}</h3>
+          <p className="cv-project-role">{CV_TEACHING.role}</p>
+          <a className="cv-project-link" href={`https://${CV_TEACHING.link}`}>
+            {CV_TEACHING.link}
+          </a>
+        </div>
+        <ul className="cv-points">
+          {CV_TEACHING.points.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+        </ul>
+      </div>
     </Section>
   );
 }
