@@ -520,6 +520,75 @@ export function Orbit() {
               <h3 className="hx-zoom-title">{nameOf(open)}</h3>
               <p className="hx-case-summary">{open.summary}</p>
               <p className="hx-case-detail">{open.detail}</p>
+              {open.gallery && open.gallery.length > 0 && (
+                <ul className="hx-gallery" aria-label="Ekranlar">
+                  {open.gallery.map((g) => (
+                    <li key={g.src}>
+                      <a
+                        href={g.src}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`${g.alt}: kattalashtirish`}
+                      >
+                        <img
+                          src={g.src}
+                          alt={g.alt}
+                          width={1200}
+                          height={675}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {open.videos && open.videos.length > 0 && (
+                <section
+                  className="hx-videos"
+                  data-vertical={open.videos[0].vertical || undefined}
+                  aria-label={`${nameOf(open)} videolari`}
+                >
+                  <p className="hx-price-label">Videolar</p>
+                  <ul>
+                    {open.videos.map((v) => (
+                      <li key={v.src}>
+                        <video
+                          src={asset(v.src)}
+                          poster={asset(v.poster)}
+                          controls
+                          playsInline
+                          preload="none"
+                          aria-label={v.title}
+                        />
+                        <span>{v.title}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+              {open.pricing && (
+                <section
+                  className="hx-price"
+                  aria-label={`${nameOf(open)} narxlari`}
+                >
+                  <p className="hx-price-label">Narxlar</p>
+                  <ul className="hx-price-plans">
+                    {open.pricing.plans.map((plan) => (
+                      <li key={plan.name}>
+                        <span className="hx-price-name">{plan.name}</span>
+                        <span className="hx-price-amount">{plan.price}</span>
+                        {plan.note && (
+                          <span className="hx-price-note">{plan.note}</span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                  {open.pricing.note && (
+                    <p className="hx-price-foot">{open.pricing.note}</p>
+                  )}
+                </section>
+              )}
               {open.tech.length > 0 && (
                 <ul className="hx-tags">
                   {open.tech.map((t) => (

@@ -70,10 +70,11 @@ export function About() {
               parts={[{ t: "Men" }, { t: "kimman?", b: true }]}
             />
             <Reveal as="p" className="hx-lead" i={2}>
-              Men to'liq stack dasturchiman: frontend, backend va mobil. So'nggi
-              yillarda asosiy yo'nalishim sun'iy intellekt bilan integratsiya
-              qilingan tizimlar: AI mijozlarga xizmat botlari, ko'p-provayderli
-              AI infratuzilma, avtomatlashtirilgan SMM tizimlari va CRM'lar.
+              Men full-stack dasturchi va AI-yechimlar mutaxassisiman. G'oyani
+              ishlaydigan mahsulotgacha o'zim olib boraman. So'nggi yillarda
+              asosiy yo'nalishim sun'iy intellekt bilan integratsiya qilingan
+              tizimlar: AI mijozlarga xizmat botlari, ko'p-provayderli AI
+              infratuzilma, avtomatlashtirilgan SMM tizimlari va CRM'lar.
             </Reveal>
             <Reveal as="p" className="hx-body" i={3}>
               Zamonaviy AI-yordamchi vositalar bilan ishlaganim uchun

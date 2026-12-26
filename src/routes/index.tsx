@@ -7,6 +7,7 @@ import { Drift } from "@/components/home/Drift";
 import { Facts } from "@/components/home/Facts";
 import { Services } from "@/components/home/Services";
 import { Work } from "@/components/home/Work";
+import { Capabilities } from "@/components/home/Capabilities";
 import { About } from "@/components/home/About";
 import { Contact } from "@/components/home/Contact";
 import { Footer } from "@/components/home/Footer";
@@ -45,6 +46,7 @@ function Index() {
       <Facts />
       <Services />
       <Work />
+      <Capabilities />
       <About />
       {/* Renders only once real testimonials exist. */}
       <Testimonials />

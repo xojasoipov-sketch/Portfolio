@@ -1350,6 +1350,143 @@ html[data-telegram="true"] .hx-hero {
 .hx-zoom-shot[data-poster] img {
   filter: grayscale(1) contrast(1.05) brightness(0.92);
 }
+/* Real screens of the opened project: a row that scrolls sideways. */
+.hx-gallery {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(14rem, calc((100% - 1.5rem) / 3));
+  gap: 0.75rem;
+  margin: 1.35rem 0 0;
+  padding: 0 0 0.35rem;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+}
+.hx-gallery li {
+  scroll-snap-align: start;
+}
+.hx-gallery a {
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.75rem;
+  background: #161617;
+}
+.hx-gallery a:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 2px;
+}
+.hx-gallery img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  transition: transform 0.5s var(--ease);
+}
+@media (hover: hover) {
+  .hx-gallery a:hover img {
+    transform: scale(1.03);
+  }
+}
+
+/* The product's own prices. */
+.hx-videos {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+.hx-videos ul {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hx-videos[data-vertical] ul {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.hx-videos li {
+  display: grid;
+  gap: 0.4rem;
+}
+.hx-videos video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 0.75rem;
+  background: #000;
+  object-fit: cover;
+}
+.hx-videos[data-vertical] video {
+  aspect-ratio: 9 / 16;
+}
+.hx-videos span {
+  font-size: 0.8125rem;
+  color: rgba(246, 245, 242, 0.7);
+}
+.hx-price {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.hx-price-label {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(246, 245, 242, 0.55);
+}
+.hx-price-plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.25rem, 1fr));
+  gap: 0.6rem;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.hx-price-plans li {
+  display: grid;
+  gap: 0.3rem;
+  align-content: start;
+  padding: 0.9rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.9rem;
+  background: rgba(255, 255, 255, 0.03);
+}
+.hx-price-name {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: rgba(246, 245, 242, 0.72);
+}
+.hx-price-amount {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  text-wrap: balance;
+}
+.hx-price-note {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: rgba(246, 245, 242, 0.55);
+}
+.hx-price-foot {
+  margin: 0.8rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: rgba(246, 245, 242, 0.62);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hx-gallery img {
+    transition: none;
+  }
+}
+
 .hx-zoom-title {
   margin: 0.8rem 0 0;
   font-size: clamp(2rem, 5vw, 3.25rem);
@@ -1915,5 +2052,80 @@ html[data-telegram="true"] .hx-hero {
   }
   .hx-progress {
     display: none;
+  }
+}
+
+/* ---------- capabilities (Capabilities.tsx) ---------- */
+
+.hx-cap-intro {
+  max-width: 36rem;
+  margin: 1.25rem 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--ink2);
+}
+.hx-cap-list {
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hx-cap-item {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+}
+.hx-cap-item:nth-child(even) .hx-cap-shot {
+  order: 2;
+}
+.hx-cap-shot {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: #fff;
+  box-shadow: 0 24px 60px -30px rgba(17, 17, 17, 0.35);
+}
+.hx-cap-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.hx-cap-copy {
+  display: grid;
+  gap: 0.85rem;
+  justify-items: start;
+}
+.hx-cap-name {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.hx-cap-note {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--ink2);
+}
+.hx-cap-from {
+  margin: 0;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ink2);
+}
+@media (max-width: 47.99rem) {
+  .hx-cap-item {
+    grid-template-columns: 1fr;
+  }
+  .hx-cap-item:nth-child(even) .hx-cap-shot {
+    order: 0;
   }
 }
