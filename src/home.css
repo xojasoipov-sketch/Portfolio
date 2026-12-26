@@ -1829,7 +1829,10 @@ html[data-telegram="true"] .hx-hero {
   align-items: center;
   gap: clamp(1.5rem, 4vw, 3.5rem);
 }
-.hx-cap-item:nth-child(even) .hx-cap-shot {
+.hx-cap-item:nth-child(even) {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+.hx-cap-item:nth-child(even) .hx-cap-media {
   order: 2;
 }
 .hx-cap-shot {
@@ -1863,21 +1866,69 @@ html[data-telegram="true"] .hx-hero {
   font-size: 1.0625rem;
   line-height: 1.55;
   color: var(--ink2);
+  text-wrap: balance;
 }
-.hx-cap-from {
+.hx-cap-does {
+  display: grid;
+  gap: 0.6rem;
   margin: 0;
-  padding: 0.35rem 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+.hx-cap-does li {
+  position: relative;
+  padding-left: 1.75rem;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+/* A drawn tick, so screen readers hear only the line itself. */
+.hx-cap-does li::before {
+  content: "";
+  position: absolute;
+  top: 0.3em;
+  left: 0.25rem;
+  width: 0.4rem;
+  height: 0.75rem;
+  border: solid var(--ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(42deg);
+}
+.hx-cap-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
   border: 1px solid var(--line);
   border-radius: 999px;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--ink2);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 0.2s var(--ease);
+}
+.hx-cap-link:hover {
+  border-color: var(--ink);
+}
+.hx-cap-link svg {
+  width: 1rem;
+  height: 1rem;
+}
+.hx-cap-media {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.6rem, 1.2vw, 1rem);
+}
+.hx-cap-media .hx-cap-shot:first-child {
+  grid-column: 1 / -1;
 }
 @media (max-width: 699px) {
-  .hx-cap-item {
+  .hx-cap-item,
+  .hx-cap-item:nth-child(even) {
     grid-template-columns: 1fr;
   }
-  .hx-cap-item:nth-child(even) .hx-cap-shot {
+  .hx-cap-item:nth-child(even) .hx-cap-media {
     order: 0;
   }
 }

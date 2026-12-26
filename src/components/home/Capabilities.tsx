@@ -1,40 +1,71 @@
-import videoShot from "@/assets/capabilities/prime-video.webp";
-import dayShot from "@/assets/capabilities/kun.webp";
-import flowShot from "@/assets/capabilities/ssenariy.webp";
+import primeVideo from "@/assets/capabilities/prime-video.webp";
+import primeDay from "@/assets/capabilities/kun.webp";
+import primeFlow from "@/assets/capabilities/ssenariy.webp";
+import hisobimPanel from "@/assets/projects/gallery/hisobim-panel.webp";
+import dliCatalog from "@/assets/projects/gallery/dli-catalog.webp";
+import sadiprimeShot from "@/assets/projects/sadiprime.webp";
+import sahnaApp from "@/assets/projects/gallery/sahna-app.webp";
+import portfolioShot from "@/assets/projects/portfolio-kurs.webp";
+import { Arrow } from "@/components/editorial/icons";
+import { PROJECTS } from "@/data/projects";
 import { Reveal, Rise } from "./Reveal";
 
 /**
- * What the shipped systems already do for a business, each shown with a
- * screen from the product that does it: PRIME's own SMM panel with sample
- * rows, and the worked examples on primeos.uz (their figures are samples).
- * Copy stays in the owner's spoken Uzbek, no invented numbers.
+ * What every project does, one block each: the product's name, what it is in
+ * one line, and its abilities as short ticks beside a real screen. The words
+ * live in src/data/projects.ts (`what`, `does`); this file picks the screens
+ * and the order.
  */
-const CAPABILITIES = [
+const SCREENS: { id: string; shots: { src: string; alt: string }[] }[] = [
   {
-    no: "01",
-    name: "Video va Reels: tayyorlash va joylash",
-    note: "PRIME kompaniyangiz uchun video va Reels tayyorlaydi: ssenariy, ovoz, montaj. Siz «ha» deysiz, Instagram va YouTube'ga o'zi joylaydi.",
-    from: "PRIME",
-    shot: videoShot,
-    alt: "PRIME SMM paneli: tayyor video Instagram Reels va YouTube'ga joylash uchun tasdiq kutyapti",
+    id: "prime-os",
+    shots: [
+      {
+        src: primeVideo,
+        alt: "PRIME SMM paneli: tayyor video Instagram Reels va YouTube'ga joylash uchun tasdiq kutyapti",
+      },
+      {
+        src: primeDay,
+        alt: "PRIME: ertalabdan kechgacha siz o'rningizda ishlaydi",
+      },
+      { src: primeFlow, alt: "PRIME ssenariylari: bitta buyruq, butun ish" },
+    ],
   },
   {
-    no: "02",
-    name: "Biznesingizni tizimlashtirish",
-    note: "PRIME shaxsiy yordamchingiz: kun rejasi, mijozga javob, hisob-faktura. O'quvchi, davomat va to'lovlar SadiPrime'da. Kirim, chiqim va qarzlar HISOBIM'da.",
-    from: "PRIME, SadiPrime, HISOBIM",
-    shot: dayShot,
-    alt: "PRIME: ertalabdan kechgacha siz o'rningizda ishlaydi",
+    id: "hisobim",
+    shots: [
+      {
+        src: hisobimPanel,
+        alt: "HISOBIM paneli: balans, xarajatlar va qarzlar",
+      },
+    ],
   },
   {
-    no: "03",
-    name: "Bitta buyruq, butun ish",
-    note: "«Yangi kelgan mahsulotni katalogga qo'sh va kanalga post tayyorla» deysiz. Qolgan qadamlar o'zi bajariladi, joylashdan oldin sizdan so'raladi.",
-    from: "PRIME ssenariylari",
-    shot: flowShot,
-    alt: "PRIME ssenariylari: bitta buyruq, butun ish",
+    id: "dli",
+    shots: [
+      { src: dliCatalog, alt: "DLI Shop: bosh sahifa, katalog va mahsulot" },
+    ],
   },
-] as const;
+  {
+    id: "sadiprime",
+    shots: [{ src: sadiprimeShot, alt: "SadiPrime sayti va boshqaruv paneli" }],
+  },
+  {
+    id: "sahna-studio",
+    shots: [
+      {
+        src: sahnaApp,
+        alt: "Sahna Studio ish paneli: prompt yaratish va navbat",
+      },
+    ],
+  },
+  {
+    id: "portfolio",
+    shots: [
+      { src: portfolioShot, alt: "Portfolio sayti va bot ichidagi kurslar" },
+    ],
+  },
+];
 
 export function Capabilities() {
   return (
@@ -42,46 +73,71 @@ export function Capabilities() {
       <div className="hx-shell">
         <div className="hx-head">
           <Reveal as="p" className="hx-label">
-            Imkoniyatlar
+            Loyihalarim imkoniyatlari
           </Reveal>
           <Rise
             className="hx-h2"
             i={1}
-            parts={[
-              { t: "Sizning" },
-              { t: "o'rningizga" },
-              { t: "ishlaydigan", b: true },
-              { t: "yordamchi" },
-            ]}
+            parts={[{ t: "Har bir loyiham" }, { t: "nima qiladi", b: true }]}
           />
           <Reveal as="p" className="hx-cap-intro" i={2}>
-            Takroriy ishni tizimga topshirasiz, vaqtingiz mijoz va o'sishga
-            qoladi. Quyidagi ekranlar o'z mahsulotlarimdan olingan, undagi
-            raqamlar misol uchun.
+            Ekranlar mahsulotlarning o'zidan, undagi raqamlar misol uchun.
           </Reveal>
         </div>
 
         <ul className="hx-cap-list">
-          {CAPABILITIES.map((c, i) => (
-            <Reveal as="li" key={c.no} i={i} className="hx-cap-item">
-              <figure className="hx-cap-shot">
-                <img
-                  src={c.shot}
-                  alt={c.alt}
-                  width={1200}
-                  height={675}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </figure>
-              <div className="hx-cap-copy">
-                <span className="hx-row-no">{c.no}</span>
-                <h3 className="hx-cap-name">{c.name}</h3>
-                <p className="hx-cap-note">{c.note}</p>
-                <p className="hx-cap-from">{c.from}</p>
-              </div>
-            </Reveal>
-          ))}
+          {SCREENS.map(({ id, shots }, i) => {
+            const project = PROJECTS.find((p) => p.id === id);
+            if (!project) return null;
+            const name = project.titleAlt
+              ? `${project.title} ${project.titleAlt}`
+              : project.title;
+            const href =
+              project.site ??
+              (project.bot ? `https://t.me/${project.bot}` : undefined);
+            return (
+              <Reveal as="li" key={id} className="hx-cap-item">
+                <div className="hx-cap-media">
+                  {shots.map((shot) => (
+                    <figure key={shot.src} className="hx-cap-shot">
+                      <img
+                        src={shot.src}
+                        alt={shot.alt}
+                        width={1200}
+                        height={675}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </figure>
+                  ))}
+                </div>
+                <div className="hx-cap-copy">
+                  <span className="hx-row-no">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <h3 className="hx-cap-name">{name}</h3>
+                  <p className="hx-cap-note">{project.what}</p>
+                  <ul className="hx-cap-does">
+                    {project.does.map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                  </ul>
+                  {href && (
+                    <a
+                      className="hx-cap-link"
+                      href={href}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`${name}: ${project.site ? "saytni ochish" : "botni ochish"}`}
+                    >
+                      {project.site ? "Saytni ochish" : "Botni ochish"}
+                      <Arrow direction="upRight" />
+                    </a>
+                  )}
+                </div>
+              </Reveal>
+            );
+          })}
         </ul>
       </div>
     </section>

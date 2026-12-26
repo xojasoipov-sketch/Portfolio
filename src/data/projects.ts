@@ -31,6 +31,9 @@ export type Project = {
   category: string;
   summary: string;
   detail: string;
+  /** What the product is and what it does, in plain words (Capabilities.tsx). */
+  what: string;
+  does: string[];
   tech: string[];
   /** Telegram username (no @) of the project's own bot, when it has one. */
   bot?: string;
@@ -69,6 +72,13 @@ export const PROJECTS: Project[] = [
     summary: "O'quv markazlari uchun AI-quvvatli boshqaruv platformasi.",
     detail:
       "Ko'p-tenantli CRM: o'qituvchilar, guruhlar, o'quvchilar, davomat, to'lov davrlari va obunalarni boshqaruvchi super-admin paneli. Ishlab turgan mahsulot: sadiprime-tizim.uz.",
+    what: "O'quv markazini boshqaradigan tizim.",
+    does: [
+      "O'qituvchi, guruh va o'quvchilarni bitta joyda yuritadi",
+      "Davomatni belgilaydi",
+      "To'lov davrlarini hisoblab boradi",
+      "Bir nechta markazni bitta paneldan boshqaradi",
+    ],
     tech: [
       "TanStack Start",
       "TypeScript",
@@ -110,6 +120,14 @@ export const PROJECTS: Project[] = [
       "Telegram ichidagi to'liq do'kon: katalog, tayyor looklar, to'lov va AI SMM admin.",
     detail:
       "Xaridor ilova o'rnatmaydi: botni ochadi va katalog, qidiruv, filtrlar, chegirmalar shu yerda. \"Look\" tizimi butun kiyim to'plamini bitta tugmada savatga qo'shadi. Buyurtma, kargo va to'lov cheki operator botga keladi, Click yoki Payme bilan to'lanadi. Admin panelida AI SMM bor: mahsulot suratidan kartochka yaratadi, Telegram, Instagram va Reels uchun post yozadi, kontent reja va joylash jadvalini tuzadi.",
+    what: "Telegram ichida ishlaydigan kiyim do'koni.",
+    does: [
+      "Katalog, qidiruv va chegirmalarni ko'rsatadi",
+      "Tayyor to'plamni bitta tugmada savatga qo'shadi",
+      "Click yoki Payme orqali to'lov oladi",
+      "Buyurtma va chekni operatorga yuboradi",
+      "Mahsulot suratidan kartochka va post yozadi",
+    ],
     tech: [
       "Telegram Mini App",
       "FastAPI",
@@ -134,6 +152,13 @@ export const PROJECTS: Project[] = [
       "Telegram'dagi AI shaxsiy buxgalter: ovoz yoki matn bilan yozasiz, hisobni o'zi yuritadi.",
     detail:
       "\"Taksiga 25 ming, ovqatga 48 ming ketdi, mijozdan 900 ming oldim\": bitta xabardan uchta alohida tranzaksiya. AI faqat o'zbekcha nutqni tuzilmaga aylantiradi; balans, foyda va qarz qoldiqlari backend va PostgreSQL'da aniq matematika bilan hisoblanadi, UZS va USD hech qachon aralashmaydi. Qarzlar, tabiiy tilda tuzatish, audit jurnali, Markaziy bank kursi bilan Telegram Mini App va o'rnatiladigan PWA.",
+    what: "Telegramdagi shaxsiy buxgalteringiz.",
+    does: [
+      "Aytgan gapingizdan kirim va chiqimni yozadi",
+      "Balans va foydani hisoblaydi",
+      "Kim kimdan qarz ekanini eslab turadi",
+      "So'm va dollarni alohida yuritadi",
+    ],
     tech: [
       "TypeScript",
       "Hono",
@@ -198,6 +223,13 @@ export const PROJECTS: Project[] = [
       "Google Flow uchun Chrome kengaytmasi: AI video promptlarini navbat bilan ishlatadigan studiya paneli.",
     detail:
       "Brauzer yon panelida ishlaydi: promptlar ro'yxati navbatga qo'yiladi va Flow'da birma-bir bajariladi, tayyor media galereyaga yig'iladi va yuklab olinadi. AI yordamchi promptlarni yozib beradi: OpenAI, Gemini yoki OpenRouter kaliti bilan, ruxsat faqat kerak bo'lganda so'raladi. Ovozli boshqaruv, Excel'dan prompt import va video montaj bo'limi bor.",
+    what: "Google Flow'da videolarni navbat bilan yaratadigan Chrome kengaytmasi.",
+    does: [
+      "Promptlarni navbatga qo'yib, birma-bir bajaradi",
+      "Promptni AI bilan yozib beradi",
+      "Tayyor videolarni galereyaga yig'adi",
+      "Ovoz bilan boshqariladi, Excel'dan prompt oladi",
+    ],
     tech: [
       "Chrome Extension (MV3)",
       "JavaScript",
@@ -233,6 +265,14 @@ export const PROJECTS: Project[] = [
       "Chatbot emas, AI operatsion tizim: bitta buyruq bilan rejalaydi, agentlar bilan bajaradi va natijani tekshiradi.",
     detail:
       "Kompyuterda ishlaydigan AI operatsion tizim: ovoz yoki matn bilan, o'zbek, rus va ingliz tilida buyruq berasiz. PRIME buyruqni tushunadi, reja tuzadi, kerakli AI model va agentlarni ishga soladi, keyin natijani dalil bilan tekshiradi. 25 dan ortiq tayyor agent (kotib, savdogar, hisobchi, kontentchi, tadqiqotchi), kompaniya uchun video va Reels tayyorlab, tasdiqdan keyin Instagram va YouTube'ga joylaydi. Telegram, brauzer va fayllar bilan ishlaydi, Obsidian qaydlarida ikkinchi miya. Yuborish, o'chirish va to'lovdan oldin har safar so'raydi, har amal jurnalga yoziladi. Windows, macOS va Linux'da.",
+    what: "Biznesingizni tizimlashtiradigan shaxsiy AI yordamchi.",
+    does: [
+      "Video va Reels tayyorlaydi: ssenariy, ovoz, montaj",
+      "Siz «ha» desangiz, Instagram va YouTube'ga joylaydi",
+      "Kun rejasini tuzadi, mijozga javob tayyorlaydi",
+      "Bitta buyruqdan butun ishni bajaradi va tekshiradi",
+      "Yuborish va to'lovdan oldin sizdan so'raydi",
+    ],
     tech: [
       "Python",
       "JavaScript",
@@ -302,6 +342,13 @@ export const PROJECTS: Project[] = [
       "Shaxsiy sayt, AI yordamchi bot va bot ichida sotiladigan kurs: bitta tizim.",
     detail:
       "Siz hozir shu saytdasiz: xizmatlar, narxlar va ishlar bir joyda. @Xojasoipovbot mijozning savoliga AI bilan javob beradi va arizani egasiga yetkazadi. Bot ichida kurslar ilovasi bor: \"Claude bilan bot va sayt\" kursi, 8 dars, video va PDF qo'llanmalar bilan, birinchi 3 tasi bepul. To'lov chekini egasi tasdiqlagandan keyingina darslar ochiladi: bot hech qachon o'zi \"to'landi\" demaydi. Kursning o'zi vibe coding'ni o'rgatadi: kod yozmasdan, Claude bilan sahifa va bot qurish.",
+    what: "Shaxsiy sayt, AI bot va onlayn kurs: bitta tizim.",
+    does: [
+      "Sayt xizmat, narx va ishlarni ko'rsatadi",
+      "Bot mijoz savoliga AI bilan javob beradi",
+      "Arizani to'g'ridan-to'g'ri menga yetkazadi",
+      "Kurs Claude bilan sayt va bot qurishni o'rgatadi",
+    ],
     tech: [
       "TanStack Start",
       "React",
