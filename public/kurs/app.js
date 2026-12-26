@@ -5,6 +5,8 @@ const API = "https://tomkxsdkerpbvlumubbg.supabase.co/functions/v1/xojasoipov-bo
 const BOT = "https://t.me/Xojasoipovbot?start=kurs";
 const HELP = "https://t.me/xojasoipov";
 const PICTURES = { bot: "laptop", reels: "point_side", youtube: "palm_up", insta: "thumbsup" };
+/* Lessons that have a cover (<course>-<slot>.webp) and how long their video runs. */
+const COVERS = { "bot-1": "1:36", "bot-2": "", "bot-3": "" };
 /* Phosphor Icons 2.1 (MIT) */
 const ICONS = {
   next: "M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z",
@@ -12,6 +14,7 @@ const ICONS = {
   done: "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z",
   play: "M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z",
   open: "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm48.24-94.78-64-40A8,8,0,0,0,100,88v80a8,8,0,0,0,12.24,6.78l64-40a8,8,0,0,0,0-13.56ZM116,153.57V102.43L156.91,128Z",
+  text: "M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Zm-32-80a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,136Zm0,32a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,168Z",
   copy: "M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z",
   bell: "M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216ZM48,184c7.7-13.24,16-43.92,16-80a64,64,0,1,1,128,0c0,36.05,8.28,66.73,16,80Z",
   chat: "M140,128a12,12,0,1,1-12-12A12,12,0,0,1,140,128ZM84,116a12,12,0,1,0,12,12A12,12,0,0,0,84,116Zm88,0a12,12,0,1,0,12,12A12,12,0,0,0,172,116Zm60,12A104,104,0,0,1,79.12,219.82L45.07,231.17a16,16,0,0,1-20.24-20.24l11.35-34.05A104,104,0,1,1,232,128Zm-16,0A88,88,0,1,0,51.81,172.06a8,8,0,0,1,.66,6.54L40,216,77.4,203.53a7.85,7.85,0,0,1,2.53-.42,8,8,0,0,1,4,1.08A88,88,0,0,0,216,128Z",
@@ -23,6 +26,7 @@ const tg = window.Telegram?.WebApp;
 const app = document.getElementById("app");
 const toastBox = document.getElementById("toast");
 let home = null; // the last answer that described every course
+let place = null; // where the reader left a course's list, for the way back
 let turn = 0; // a slow answer must not draw over a newer screen
 
 // ---- small helpers ---------------------------------------------------------
@@ -145,10 +149,13 @@ function lessonText(html) {
 }
 
 // ---- screens ---------------------------------------------------------------
-function draw(nodes, bar) {
-  app.replaceChildren(...nodes.filter(Boolean));
+function setBar(bar) {
   if (bar) app.append(el("div", { className: "bar" }, bar));
   app.classList.toggle("has-bar", Boolean(bar));
+}
+function draw(nodes, bar) {
+  app.replaceChildren(...nodes.filter(Boolean));
+  setBar(bar);
   scrollTo(0, 0);
   app.focus({ preventScroll: true });
 }
@@ -204,11 +211,38 @@ function soonRow(c) {
     told ? el("span", { className: "told" }, icon("check"), "Xabar beramiz") : button);
 }
 
+const coverOf = (c, l) => (`${c.id}-${l.slot}` in COVERS ? `${c.id}-${l.slot}` : null);
+
+/** One lesson in the course: a cover with the title under it, or a plain row when it has no cover. */
+function lessonButton(c, l) {
+  const cover = coverOf(c, l);
+  const state = l.done ? "done" : !l.ready ? "wait" : l.open ? (l.video ? "open" : "text") : "lock";
+  const words = l.done ? "Bajarildi" : !l.ready ? "Tayyorlanmoqda" : l.open ? (l.video ? "Video va matn" : "Matnli dars") : "To'liq kursda";
+  const name = el("span", {}, el("b", {}, `${l.slot}. ${l.title}`), el("small", {}, cover && l.done && icon("done"), words));
+  const onclick = () => {
+    if (!l.ready) toast("Bu dars hali tayyorlanmoqda.");
+    else if (!l.open) toast("Bu dars to'liq kursda ochiladi.");
+    else go(c.id, l.slot);
+  };
+  if (cover) {
+    return el("button", { type: "button", onclick },
+      el("span", { className: "cover" },
+        el("img", { src: `${cover}.webp`, alt: "", width: 960, height: 540 }),
+        el("span", { className: "time", "aria-hidden": "true" }, ...(l.video ? [icon("play"), COVERS[cover] || "Video"] : ["Matn"]))),
+      name);
+  }
+  return el("button", { type: "button", onclick },
+    el("span", { className: l.done ? "done" : l.open ? "" : "shut" }, icon(state)),
+    name,
+    l.open && l.ready ? el("span", { className: "end" }, icon("next")) : null);
+}
+
 function courseScreen(c) {
   const done = c.lessons.filter((l) => l.done).length;
   const paid = c.lessons.some((l) => !l.free);
   const told = c.status === "waitlist" || c.status === "waitpaid";
   const note = (name, text) => el("p", { className: "note" }, icon(name), text);
+  const rest = c.lessons.filter((l) => !coverOf(c, l));
   let bar = null;
   let about = null;
   if (c.status === "pending") about = note("wait", "Chekingiz tekshirilmoqda. Natija botga keladi.");
@@ -231,38 +265,41 @@ function courseScreen(c) {
     el("div", { className: "steps", "aria-hidden": "true" }, ...c.lessons.map((l) => el("i", { className: l.done ? "on" : "" }))),
     el("p", { className: "count" }, `${c.lessons.length} darsdan ${done} tasi bajarildi`),
     c.ownerOnly && note("lock", "Kurs yopiq. Uni hozir faqat siz ko'ryapsiz."),
-    el("div", { className: "list" }, ...c.lessons.map((l) => {
-      const state = l.done ? "done" : !l.ready ? "wait" : l.open ? "open" : "lock";
-      const words = l.done ? "Bajarildi" : !l.ready ? "Tayyorlanmoqda" : l.open ? (l.video ? "Video va matn" : "Matnli dars") : "To'liq kursda";
-      const shut = !l.open && !l.done;
-      return el("button", {
-        type: "button",
-        onclick: () => {
-          if (!l.ready) toast("Bu dars hali tayyorlanmoqda.");
-          else if (!l.open) toast("Bu dars to'liq kursda ochiladi.");
-          else go(c.id, l.slot);
-        },
-      }, el("span", { className: l.done ? "done" : shut ? "shut" : "" }, icon(state)),
-      el("span", {}, el("b", {}, `${l.slot}. ${l.title}`), el("small", {}, words)),
-      l.open && l.ready ? el("span", { className: "end" }, icon("next")) : null);
-    })),
+    el("div", { className: "videos" }, ...c.lessons.filter((l) => coverOf(c, l)).map((l) => lessonButton(c, l))),
+    rest.length > 0 && el("div", { className: "list" }, ...rest.map((l) => lessonButton(c, l))),
     about,
     el("div", { className: "stack" }, help()),
   ], bar);
+  if (place?.id === c.id) scrollTo(0, place.y);
 }
 
 async function lessonScreen(c, slot) {
   const mine = ++turn;
-  waiting();
+  const known = c.lessons.find((x) => x.slot === slot);
+  const cover = known && coverOf(c, known);
+  // The player is on the page before the server answers: phones only let a video
+  // start by itself inside the tap that asked for it.
+  const player = known?.src && el("video", {
+    src: known.src, poster: cover ? `${cover}.webp` : "", controls: true, playsInline: true, preload: "metadata", "aria-label": `${known.title}: dars videosi`,
+  });
+  const rest = el("div", {}, el("p", { className: "count", role: "status" }, "Matn ochilmoqda"), ...[80, 220].map((height) => {
+    const block = el("div", { className: "sk" });
+    block.style.cssText = `height:${height}px;margin-top:16px`;
+    return block;
+  }));
+  draw([player, el("h1", {}, known?.title ?? "Dars"), rest]);
+  player?.play()?.catch(() => {}); // refused: the cover and the play button stay
   let l;
   try {
     l = await api("lesson", { course: c.id, slot });
   } catch (err) {
-    if (mine === turn) failed(err.message, route);
+    if (mine !== turn) return;
+    if (!player) return failed(err.message, route);
+    rest.replaceChildren(el("p", { className: "lead" }, err.message),
+      el("div", { className: "stack" }, el("button", { className: "btn quiet", type: "button", onclick: route }, "Qayta urinish")));
     return;
   }
   if (mine !== turn) return;
-  const known = c.lessons.find((x) => x.slot === slot);
   const after = c.lessons.find((x) => x.slot > slot && x.open && x.ready);
   const button = el("button", { className: "btn", type: "button" }, ...(known?.done ? [after ? "Keyingi dars" : "Darslarga qaytish"] : [icon("check"), "Bajardim"]));
   button.addEventListener("click", () => press(button, async () => {
@@ -278,12 +315,9 @@ async function lessonScreen(c, slot) {
     await api("video", { course: c.id, slot });
     toast("Video botga yuborildi. Ilovani yopsangiz ko'rinadi.");
   }));
-  draw([
-    el("h1", {}, l.title),
-    l.video && el("video", { src: `${l.video}#t=0.1`, controls: true, playsInline: true, preload: "metadata", "aria-label": `${l.title}: dars videosi` }),
-    inChat && el("div", { className: "stack" }, inChat),
-    l.body && lessonText(l.body),
-  ], button);
+  // Filled in place: redrawing the page would stop a video that is already playing.
+  rest.replaceChildren(...[inChat && el("div", { className: "stack" }, inChat), l.body && lessonText(l.body)].filter(Boolean));
+  setBar(button);
 }
 
 async function buyScreen(c) {
@@ -314,10 +348,11 @@ async function buyScreen(c) {
 /** #bot, #bot/2, #bot/sotib. replace = the screen just left should not come back on "back". */
 function go(course, part, replace = false) {
   const hash = `#${[course, part].filter(Boolean).join("/")}`;
-  if (replace) {
-    history.replaceState(null, "", hash);
-    route();
-  } else location.hash = hash;
+  const [from, inside] = location.hash.slice(1).split("/");
+  if (from && !inside) place = { id: from, y: scrollY };
+  // Drawn at once, not on "hashchange": a lesson's video has to start inside the tap.
+  history[replace ? "replaceState" : "pushState"](null, "", hash);
+  route();
 }
 function up() {
   const [course, part] = location.hash.slice(1).split("/");
@@ -331,7 +366,10 @@ function route() {
   const course = home.courses.find((c) => c.id === id && c.visible);
   if (course) tg.BackButton?.show();
   else tg.BackButton?.hide();
-  if (!course) return homeScreen();
+  if (!course) {
+    place = null;
+    return homeScreen();
+  }
   if (part === "sotib") return buyScreen(course);
   if (Number(part)) return lessonScreen(course, Number(part));
   courseScreen(course);

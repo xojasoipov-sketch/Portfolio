@@ -68,7 +68,23 @@ svg{width:1em;height:1em;fill:currentColor;flex:none;display:block}
 .note{display:flex;gap:12px;margin-top:16px;padding:16px 18px;border-radius:24px;background:var(--card);line-height:1.4}
 .note svg{font-size:22px;color:var(--red-tx)}
 
-video{display:block;width:100%;aspect-ratio:16/9;margin-top:20px;border-radius:24px;background:#111;object-fit:contain}
+/* Lessons with a cover: the picture, then the title under it. */
+.videos{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;margin-top:20px}
+.videos button{display:block;width:100%;border-radius:20px}
+.cover{position:relative;display:block;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:var(--tile);transition:transform .15s}
+.videos button:active .cover{transform:scale(.985)}
+.cover img{display:block;width:100%;height:100%;object-fit:cover}
+.time{position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:10px;background:rgba(17,17,17,.88);color:#fff;font-size:14px;line-height:20px;font-weight:650;font-variant-numeric:tabular-nums}
+.time svg{font-size:12px}
+.videos b{display:block;margin-top:12px;font-size:18px;line-height:1.3;font-weight:650;letter-spacing:-.01em}
+.videos small{display:flex;align-items:center;gap:6px;margin-top:2px;color:var(--soft);font-size:15px}
+.videos small svg{font-size:18px;color:var(--red-tx)}
+.videos+.list{margin-top:28px}
+
+/* The player fills the phone's width at the top, like a video app. */
+video{display:block;width:calc(100% + 40px);aspect-ratio:16/9;margin:-20px -20px 20px;background:#111;object-fit:contain}
+video:focus-visible{outline-offset:-3px}
+@media (min-width:680px){video{width:100%;margin:0 0 20px;border-radius:24px}}
 .text{margin-top:22px;font-size:17px;line-height:1.55}
 .text p{margin-top:12px}
 .text .step{padding-left:1.1em;text-indent:-1.1em}

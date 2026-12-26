@@ -95,6 +95,12 @@ describe("what the app may see", () => {
     expect(sent).toEqual([]);
   });
 
+  it("gives the first screen a video address only for a free lesson, even to a buyer", async () => {
+    tables.xbot_course_members = [{ user_id: ALI.id, course_id: "bot", status: "approved", done: [], attempt: 1 }];
+    const lessons = (await call(50, "home")).body.courses[0].lessons;
+    expect(lessons.map((l: any) => [l.open, l.video, l.src])).toEqual([[true, true, "https://x/1.mp4"], [true, true, null]]);
+  });
+
   it("opens the free lesson with its video and remembers it as done", async () => {
     const l = (await call(50, "lesson", { course: "bot", slot: 1 })).body;
     expect(l).toMatchObject({ body: "bepul matn", video: "https://x/1.mp4", chatVideo: false });
