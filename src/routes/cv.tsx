@@ -8,7 +8,7 @@ import { asset } from "@/lib/asset";
 
 const TITLE = "CV — Saidburxon Xojasoipov";
 const DESCRIPTION =
-  "Saidburxon Xojasoipov — full-stack dasturchi va AI-yechimlar mutaxassisi. Tanlangan loyihalar, texnologiyalar va xizmat yo'nalishlari.";
+  "Saidburxon Xojasoipov — AI master, AI injener. Tanlangan loyihalar, texnologiyalar va xizmat yo'nalishlari.";
 
 export const Route = createFileRoute("/cv")({
   head: () => ({

@@ -9,16 +9,16 @@ import {
 } from "framer-motion";
 import { Arrow } from "@/components/editorial/icons";
 import { Magnetic } from "./Magnetic";
-import { AVATAR, FIGURE } from "./media";
+import { FIGURE } from "./media";
 
 const ROLES = [
-  "Full-stack dasturchi",
-  "AI-yechimlar mutaxassisi",
   "PRIME OS va HISOBIM asoschisi",
+  "Claude bo'yicha kurs muallifi",
+  "Full-stack dasturchi",
 ] as const;
 
 /**
- * The line under the headline changes role every few seconds: the old one
+ * The line under the title changes role every few seconds: the old one
  * blurs and sinks away while the next one comes into focus. The widest
  * role sizes the box (all three share one grid cell), so nothing around
  * it ever shifts. The first role is what is rendered and read first;
@@ -107,20 +107,7 @@ export function Hero() {
       <div className="hx-dots" aria-hidden="true" />
       <div className="hx-shell hx-hero-grid">
         <div className="hx-hero-copy">
-          <p
-            className="hx-eyebrow hx-in"
-            style={{ "--d": 0 } as React.CSSProperties}
-          >
-            <img
-              src={AVATAR}
-              alt=""
-              width={44}
-              height={44}
-              className="hx-avatar"
-              decoding="async"
-            />
-            <span>Salom, men</span>
-          </p>
+          <p className="hx-hello">Salom, men</p>
 
           <h1 className="hx-h1">
             <span className="hx-line">
@@ -139,6 +126,7 @@ export function Hero() {
             className="hx-role hx-in"
             style={{ "--d": 4 } as React.CSSProperties}
           >
+            <strong>AI master, AI injener</strong>
             <RoleCycle />
           </p>
 

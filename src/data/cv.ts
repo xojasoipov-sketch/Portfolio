@@ -16,7 +16,7 @@
 
 export const CV_PROFILE = {
   name: "Saidburxon Xojasoipov",
-  title: "Full-stack dasturchi va AI-yechimlar mutaxassisi",
+  title: "AI master, AI injener",
   founder: "PRIME OS va HISOBIM asoschisi",
   location: "Toshkent, O'zbekiston",
   email: "xojasoipov@gmail.com",

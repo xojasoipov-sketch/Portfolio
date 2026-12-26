@@ -143,9 +143,9 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 const SITE_ORIGIN = "https://xojasoipov-sketch.github.io";
 const absolute = (path: string) => `${SITE_ORIGIN}${asset(path)}`;
 
-const SITE_TITLE = "Saidburxon Xojasoipov | Full-stack Developer & AI Builder";
+const SITE_TITLE = "Saidburxon Xojasoipov | AI master, AI injener";
 const SITE_DESCRIPTION =
-  "Saidburxon Xojasoipov, full-stack dasturchi va AI-yechimlar mutaxassisi. Web, AI tizimlar, SaaS mahsulotlar va biznes avtomatlashtirish.";
+  "Saidburxon Xojasoipov, AI master, AI injener. Web, AI tizimlar, SaaS mahsulotlar va biznes avtomatlashtirish.";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   {
@@ -168,7 +168,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { property: "og:image:height", content: "630" },
         {
           property: "og:image:alt",
-          content: "Saidburxon Xojasoipov | Full-stack Developer & AI Builder",
+          content: "Saidburxon Xojasoipov | AI master, AI injener",
         },
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: SITE_TITLE },
@@ -201,7 +201,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
                 "@type": "Person",
                 "@id": `${SITE_ORIGIN}${asset("")}#person`,
                 name: "Saidburxon Xojasoipov",
-                jobTitle: "Full-stack Developer & AI Solutions Developer",
+                jobTitle: "AI Engineer & Full-stack Developer",
                 url: absolute(""),
                 image: absolute("og.jpg"),
                 email: "mailto:xojasoipov@gmail.com",
