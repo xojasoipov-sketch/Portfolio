@@ -11,9 +11,9 @@ import { Contact } from "@/components/home/Contact";
 import { Footer } from "@/components/home/Footer";
 import { Testimonials } from "@/components/editorial/Testimonials";
 
-const TITLE = "Saidburxon Xojasoipov | AI master, AI injener";
+const TITLE = "Saidburxon Xojasoipov | AI Master & Engineer";
 const DESCRIPTION =
-  "Saidburxon Xojasoipov, AI master, AI injener. Web, AI tizimlar, SaaS mahsulotlar va biznes avtomatlashtirish.";
+  "Saidburxon Xojasoipov, AI Master & Engineer. Web, AI tizimlar, SaaS mahsulotlar va biznes avtomatlashtirish.";
 
 export const Route = createFileRoute("/")({
   head: () => ({

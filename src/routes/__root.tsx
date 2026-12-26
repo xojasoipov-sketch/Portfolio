@@ -16,6 +16,7 @@ import { useTelegramMiniApp } from "../lib/telegram-miniapp";
 import { trackPageview } from "../lib/analytics";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { asset } from "../lib/asset";
+import { CV_PROFILE } from "../data/cv";
 import { MusicToggle } from "../components/editorial/MusicToggle";
 
 /**
@@ -143,9 +144,9 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 const SITE_ORIGIN = "https://xojasoipov.uz";
 const absolute = (path: string) => `${SITE_ORIGIN}${asset(path)}`;
 
-const SITE_TITLE = "Saidburxon Xojasoipov | AI master, AI injener";
+const SITE_TITLE = "Saidburxon Xojasoipov | AI Master & Engineer";
 const SITE_DESCRIPTION =
-  "Saidburxon Xojasoipov, AI master, AI injener. Web, AI tizimlar, SaaS mahsulotlar va biznes avtomatlashtirish.";
+  "Saidburxon Xojasoipov, AI Master & Engineer. Web, AI tizimlar, SaaS mahsulotlar va biznes avtomatlashtirish.";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   {
@@ -168,7 +169,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { property: "og:image:height", content: "630" },
         {
           property: "og:image:alt",
-          content: "Saidburxon Xojasoipov | AI master, AI injener",
+          content: "Saidburxon Xojasoipov | AI Master & Engineer",
         },
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: SITE_TITLE },
@@ -201,7 +202,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
                 "@type": "Person",
                 "@id": `${SITE_ORIGIN}${asset("")}#person`,
                 name: "Saidburxon Xojasoipov",
-                jobTitle: "AI Engineer & Full-stack Developer",
+                jobTitle: "AI Engineer & Full-Stack Developer",
                 url: absolute(""),
                 image: absolute("og.jpg"),
                 email: "mailto:xojasoipov@gmail.com",
@@ -210,7 +211,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
                   addressLocality: "Toshkent",
                   addressCountry: "UZ",
                 },
-                sameAs: ["https://t.me/xojasoipov"],
+                sameAs: [
+                  "https://t.me/xojasoipov",
+                  `https://www.${CV_PROFILE.linkedin}/`,
+                ],
               },
               {
                 "@type": "WebSite",

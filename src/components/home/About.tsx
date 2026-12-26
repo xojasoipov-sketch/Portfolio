@@ -72,7 +72,7 @@ export function About() {
               parts={[{ t: "Men" }, { t: "kimman?", b: true }]}
             />
             <Reveal as="p" className="hx-lead" i={2}>
-              AI master, AI injener. PRIME OS va HISOBIM asoschisi.
+              AI Master &amp; Engineer. PRIME OS va HISOBIM asoschisi.
             </Reveal>
             <Reveal as="p" className="hx-quote" i={4}>
               Har bir taklif taxmin emas, real tekshiruv natijasiga asoslanadi.
