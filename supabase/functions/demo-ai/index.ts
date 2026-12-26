@@ -32,6 +32,8 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 
 const ALLOWED_ORIGINS = new Set([
+  "https://xojasoipov.uz",
+  // The address before the domain; pages cached there still call in.
   "https://xojasoipov-sketch.github.io",
   "http://localhost:3000",
   "http://localhost:3179",

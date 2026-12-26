@@ -23,11 +23,7 @@ export const CV_PROFILE = {
   phone: "+998 88 555 66 04",
   telegram: "@xojasoipov",
   linkedin: "linkedin.com/in/saidburxon-xojasoipov-411991432",
-  // No web address on purpose. The only host this site currently has is the
-  // code-hosting URL, which carries the owner's account name -- that name is
-  // closed information the bot is explicitly instructed never to reveal
-  // (bot/src/ai/systemPrompt.ts), so printing it on the CV would be the site
-  // leaking what the bot guards. Restore a `site` field once a neutral domain exists.
+  site: "xojasoipov.uz",
   summary:
     "AI agentlar, CRM, Telegram ilovalar va avtomatlashtirish tizimlarini g'oyadan ishga tushirishgacha o'zim quraman. Kodni avtomat testlar bilan tekshiraman va Claude bilan ilova qurishni o'rgataman.",
 } as const;

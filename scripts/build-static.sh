@@ -105,7 +105,7 @@ fi
 #    drifted: /demo was missing entirely and the two sub-routes were listed
 #    without their trailing slash, so every entry pointed at a URL GitHub
 #    Pages 301s away from. Deriving it here means it cannot go stale again.
-SITE_URL="${SITE_URL:-https://xojasoipov-sketch.github.io/Portfolio/}"
+SITE_URL="${SITE_URL:-https://xojasoipov.uz/}"
 TODAY="$(date -u +%Y-%m-%d)"
 {
   echo '<?xml version="1.0" encoding="UTF-8"?>'

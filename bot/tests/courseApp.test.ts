@@ -147,3 +147,14 @@ describe("buying", () => {
     expect(tables.xbot_course_members![0]!.status).toBe("pending");
   });
 });
+
+describe("courses app: which sites may call it", () => {
+  const allowed = async (origin: string) =>
+    (await handleCourseApp(new Request("https://x/app", { method: "OPTIONS", headers: { Origin: origin } }))).headers.get("Access-Control-Allow-Origin");
+
+  it("answers the domain and the earlier address, and nobody else", async () => {
+    expect(await allowed("https://xojasoipov.uz")).toBe("https://xojasoipov.uz");
+    expect(await allowed("https://xojasoipov-sketch.github.io")).toBe("https://xojasoipov-sketch.github.io");
+    expect(await allowed("https://evil.example")).toBe("https://xojasoipov.uz");
+  });
+});

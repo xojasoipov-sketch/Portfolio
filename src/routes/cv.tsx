@@ -116,6 +116,9 @@ function Header() {
               {CV_PROFILE.linkedin}
             </a>
           </li>
+          <li>
+            <a href={`https://${CV_PROFILE.site}/`}>{CV_PROFILE.site}</a>
+          </li>
           <li>{CV_PROFILE.location}</li>
         </ul>
       </div>

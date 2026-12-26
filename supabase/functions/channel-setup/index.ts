@@ -22,7 +22,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 
 // Only ever handed to Telegram as a file to fetch, never written into a
 // message: the portfolio's host must not appear in anything a reader can see.
-const SITE_ORIGIN = "https://xojasoipov-sketch.github.io/Portfolio";
+const SITE_ORIGIN = "https://xojasoipov.uz";
 const AVATAR_URL = `${SITE_ORIGIN}/channel-avatar.png`;
 
 const BOT_HANDLE = "@Xojasoipovbot";

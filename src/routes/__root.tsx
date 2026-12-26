@@ -141,7 +141,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 /** Absolute origin of the deployed site. og:image and og:url must be absolute
  *  URLs -- Telegram, WhatsApp and LinkedIn all refuse to resolve a relative
  *  one, which is why the link preview rendered with no image at all. */
-const SITE_ORIGIN = "https://xojasoipov-sketch.github.io";
+const SITE_ORIGIN = "https://xojasoipov.uz";
 const absolute = (path: string) => `${SITE_ORIGIN}${asset(path)}`;
 
 const SITE_TITLE = "Saidburxon Xojasoipov | AI Master & Engineer";

@@ -6,4 +6,4 @@ Allow: /
 # control, which lives in the page and the API it calls.
 Disallow: /admin
 
-Sitemap: https://xojasoipov-sketch.github.io/Portfolio/sitemap.xml
+Sitemap: https://xojasoipov.uz/sitemap.xml

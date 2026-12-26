@@ -7,12 +7,13 @@ import { env } from "../config.ts";
  * Everything the bot links to lives on the deployed portfolio, so the origin
  * is named once here rather than repeated per URL.
  *
- * None of these addresses may be shown to a user. The catalog and the CV page
+ * Apart from portfolioKeyboard's computer link, none of these addresses may be
+ * shown to a user. The catalog and the CV page
  * are opened as Telegram WebApps (not plain URL buttons) so they launch
  * full-screen inside Telegram itself, with no address bar — a `.url()` button
  * was popping the raw host open in Safari/Chrome instead.
  */
-const SITE_ORIGIN = "https://xojasoipov-sketch.github.io/Portfolio";
+const SITE_ORIGIN = "https://xojasoipov.uz";
 const CATALOG_URL = `${SITE_ORIGIN}/xizmatlar`;
 const CV_URL = `${SITE_ORIGIN}/cv`;
 /** The courses are their own mini app, apart from the portfolio (public/kurs). */
@@ -54,10 +55,18 @@ export function cvKeyboard(lang: Language): InlineKeyboard {
     .text(t(lang, "cvDownload"), "cv_pdf");
 }
 
+/**
+ * Telegram on a computer always opens a mini app in a phone-sized window and
+ * its fullscreen mode broke scrolling, and the bot cannot tell which device is
+ * asking. So the site is also offered as a plain link, which the computer's
+ * browser opens at full width. This is the one place its address is shown.
+ */
 export function portfolioKeyboard(lang: Language): InlineKeyboard {
   const kb = new InlineKeyboard();
   if (env.MINI_APP_URL) {
-    kb.webApp(t(lang, "menuPortfolio"), env.MINI_APP_URL);
+    kb.webApp(t(lang, "menuPortfolio"), env.MINI_APP_URL)
+      .row()
+      .url(t(lang, "portfolioDesktop"), `${SITE_ORIGIN}/`);
   } else {
     kb.url(t(lang, "menuPortfolio"), "https://t.me/Xojasoipovbot");
   }
