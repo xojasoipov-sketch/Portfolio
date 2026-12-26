@@ -131,12 +131,16 @@ async function act(user: UserRow, action: string, courseId: string, slot: number
       return sent ? reply({ ok: true }) : reply({ error: "Video yuborilmadi. Botga /start yozib, qayta urining." }, 502);
     }
     await recordOpen(user, courseId, slot);
-    // Only a free lesson's public address may reach the page. A paid video, and
-    // anything stored as a Telegram file, is delivered in the chat.
-    const url = lesson.is_free && lesson.video?.startsWith("https://") ? lesson.video : null;
+    const url = publicVideo(lesson);
     return reply({ slot, title: lesson.title, body: lesson.body, video: url, chatVideo: Boolean(lesson.video) && !url });
   }
   return reply({ error: "Noma'lum amal" }, 400);
+}
+
+/** Only a free lesson's public address may reach the page. A paid video, and
+ *  anything stored as a Telegram file, is delivered in the chat. */
+function publicVideo(lesson: { is_free: boolean; video: string | null }): string | null {
+  return lesson.is_free && lesson.video?.startsWith("https://") ? lesson.video : null;
 }
 
 /** Everything the shelf and the course screens draw. Never carries lesson text or the card number. */
@@ -169,6 +173,7 @@ async function home(user: UserRow) {
             ready: hasContent(l),
             open: canOpen(l, member, admin),
             video: Boolean(l.video),
+            src: canOpen(l, member, admin) ? publicVideo(l) : null, // known early so one tap starts it
             done: member?.done.includes(l.slot) ?? false,
           })),
         };
