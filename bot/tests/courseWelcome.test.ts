@@ -28,7 +28,7 @@ function chat(user: any, over: Record<string, unknown> = {}) {
     answerCallbackQuery: vi.fn(async () => {}),
     editMessageText: say,
     reply: say,
-    api: { sendDocument: async (...a: unknown[]) => files.push(a) },
+    api: { sendDocument: async (...a: unknown[]) => files.push(a), setMyCommands: async () => true },
     ...over,
   };
   return { ctx, log, files };
