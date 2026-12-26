@@ -69,7 +69,7 @@ svg{width:1em;height:1em;fill:currentColor;flex:none;display:block}
 .note svg{font-size:22px;color:var(--red-tx)}
 
 /* Lessons with a cover: the picture, then the title under it. */
-.videos{display:grid;gap:24px;margin-top:20px}
+.videos{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;margin-top:20px}
 .videos button{display:block;width:100%;border-radius:20px}
 .cover{position:relative;display:block;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:var(--tile);transition:transform .15s}
 .videos button:active .cover{transform:scale(.985)}
@@ -83,6 +83,7 @@ svg{width:1em;height:1em;fill:currentColor;flex:none;display:block}
 
 /* The player fills the phone's width at the top, like a video app. */
 video{display:block;width:calc(100% + 40px);aspect-ratio:16/9;margin:-20px -20px 20px;background:#111;object-fit:contain}
+video:focus-visible{outline-offset:-3px}
 @media (min-width:680px){video{width:100%;margin:0 0 20px;border-radius:24px}}
 .text{margin-top:22px;font-size:17px;line-height:1.55}
 .text p{margin-top:12px}

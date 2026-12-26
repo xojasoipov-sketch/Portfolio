@@ -14,6 +14,7 @@ const ICONS = {
   done: "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z",
   play: "M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z",
   open: "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm48.24-94.78-64-40A8,8,0,0,0,100,88v80a8,8,0,0,0,12.24,6.78l64-40a8,8,0,0,0,0-13.56ZM116,153.57V102.43L156.91,128Z",
+  text: "M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Zm-32-80a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,136Zm0,32a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,168Z",
   copy: "M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z",
   bell: "M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216ZM48,184c7.7-13.24,16-43.92,16-80a64,64,0,1,1,128,0c0,36.05,8.28,66.73,16,80Z",
   chat: "M140,128a12,12,0,1,1-12-12A12,12,0,0,1,140,128ZM84,116a12,12,0,1,0,12,12A12,12,0,0,0,84,116Zm88,0a12,12,0,1,0,12,12A12,12,0,0,0,172,116Zm60,12A104,104,0,0,1,79.12,219.82L45.07,231.17a16,16,0,0,1-20.24-20.24l11.35-34.05A104,104,0,1,1,232,128Zm-16,0A88,88,0,1,0,51.81,172.06a8,8,0,0,1,.66,6.54L40,216,77.4,203.53a7.85,7.85,0,0,1,2.53-.42,8,8,0,0,1,4,1.08A88,88,0,0,0,216,128Z",
@@ -25,6 +26,7 @@ const tg = window.Telegram?.WebApp;
 const app = document.getElementById("app");
 const toastBox = document.getElementById("toast");
 let home = null; // the last answer that described every course
+let place = null; // where the reader left a course's list, for the way back
 let turn = 0; // a slow answer must not draw over a newer screen
 
 // ---- small helpers ---------------------------------------------------------
@@ -214,7 +216,7 @@ const coverOf = (c, l) => (`${c.id}-${l.slot}` in COVERS ? `${c.id}-${l.slot}` :
 /** One lesson in the course: a cover with the title under it, or a plain row when it has no cover. */
 function lessonButton(c, l) {
   const cover = coverOf(c, l);
-  const state = l.done ? "done" : !l.ready ? "wait" : l.open ? "open" : "lock";
+  const state = l.done ? "done" : !l.ready ? "wait" : l.open ? (l.video ? "open" : "text") : "lock";
   const words = l.done ? "Bajarildi" : !l.ready ? "Tayyorlanmoqda" : l.open ? (l.video ? "Video va matn" : "Matnli dars") : "To'liq kursda";
   const name = el("span", {}, el("b", {}, `${l.slot}. ${l.title}`), el("small", {}, cover && l.done && icon("done"), words));
   const onclick = () => {
@@ -226,7 +228,7 @@ function lessonButton(c, l) {
     return el("button", { type: "button", onclick },
       el("span", { className: "cover" },
         el("img", { src: `${cover}.webp`, alt: "", width: 960, height: 540 }),
-        el("span", { className: "time" }, ...(l.video ? [icon("play"), COVERS[cover] || "Video"] : ["Matn"]))),
+        el("span", { className: "time", "aria-hidden": "true" }, ...(l.video ? [icon("play"), COVERS[cover] || "Video"] : ["Matn"]))),
       name);
   }
   return el("button", { type: "button", onclick },
@@ -268,6 +270,7 @@ function courseScreen(c) {
     about,
     el("div", { className: "stack" }, help()),
   ], bar);
+  if (place?.id === c.id) scrollTo(0, place.y);
 }
 
 async function lessonScreen(c, slot) {
@@ -345,6 +348,8 @@ async function buyScreen(c) {
 /** #bot, #bot/2, #bot/sotib. replace = the screen just left should not come back on "back". */
 function go(course, part, replace = false) {
   const hash = `#${[course, part].filter(Boolean).join("/")}`;
+  const [from, inside] = location.hash.slice(1).split("/");
+  if (from && !inside) place = { id: from, y: scrollY };
   // Drawn at once, not on "hashchange": a lesson's video has to start inside the tap.
   history[replace ? "replaceState" : "pushState"](null, "", hash);
   route();
@@ -361,7 +366,10 @@ function route() {
   const course = home.courses.find((c) => c.id === id && c.visible);
   if (course) tg.BackButton?.show();
   else tg.BackButton?.hide();
-  if (!course) return homeScreen();
+  if (!course) {
+    place = null;
+    return homeScreen();
+  }
   if (part === "sotib") return buyScreen(course);
   if (Number(part)) return lessonScreen(course, Number(part));
   courseScreen(course);
