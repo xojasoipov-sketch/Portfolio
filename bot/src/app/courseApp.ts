@@ -7,6 +7,7 @@ import {
   purchaseText,
   recordDone,
   recordOpen,
+  sendGuide,
 } from "../bot/handlers/course.js";
 import { trackEvent } from "../db/analytics.js";
 import { cacheLessonVideo, canOpen, canSee, getCourseCard, hasContent, listCourses, listLessons, listMemberships, saleOpen } from "../db/course.js";
@@ -100,12 +101,18 @@ async function act(user: UserRow, action: string, courseId: string, slot: number
     return reply({ ...purchase, told });
   }
 
-  if (action === "lesson" || action === "done" || action === "video") {
+  if (action === "lesson" || action === "done" || action === "video" || action === "pdf") {
     const lesson = await lessonFor(user, courseId, slot);
     if (typeof lesson === "string") return reply({ error: lesson }, 403);
     if (action === "done") {
       await recordDone(user, courseId, slot);
       return reply(await home(user));
+    }
+    if (action === "pdf") {
+      if (!lesson.pdf) return reply({ error: "Bu darsda qo'llanma yo'q." }, 404);
+      return (await sendGuide(new Api(requireBotToken()), user, lesson))
+        ? reply({ ok: true })
+        : reply({ error: "Qo'llanma yuborilmadi. Botga /start yozib, qayta urining." }, 502);
     }
     if (action === "video") {
       if (!lesson.video) return reply({ error: "Bu darsda video yo'q." }, 404);
@@ -132,7 +139,7 @@ async function act(user: UserRow, action: string, courseId: string, slot: number
     }
     await recordOpen(user, courseId, slot);
     const url = publicVideo(lesson);
-    return reply({ slot, title: lesson.title, body: lesson.body, video: url, chatVideo: Boolean(lesson.video) && !url });
+    return reply({ slot, title: lesson.title, body: lesson.body, video: url, chatVideo: Boolean(lesson.video) && !url, pdf: Boolean(lesson.pdf) });
   }
   return reply({ error: "Noma'lum amal" }, 400);
 }

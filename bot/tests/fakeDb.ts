@@ -54,7 +54,7 @@ export const db = {
       upsert(row: Row, o?: { ignoreDuplicates?: boolean }) {
         run = () => {
           const old = rows.find((r) => KEYS[name]!.every((k) => r[k] === row[k]));
-          if (!old) rows.push(name === "xbot_course_members" ? { status: "none", attempt: 0, done: [], ...row } : { ...row });
+          if (!old) rows.push(name === "xbot_course_members" ? { status: "none", attempt: 0, done: [], answers: [], ...row } : { ...row });
           else if (!o?.ignoreDuplicates) Object.assign(old, row);
           return [];
         };

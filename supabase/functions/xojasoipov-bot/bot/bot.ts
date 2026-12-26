@@ -7,7 +7,7 @@ import { logger } from "../utils/logger.ts";
 import { handleAdminPanel, handleBroadcastCommand, handleAdminLeadsList, handleStatsCommand } from "./commands/admin.ts";
 import { handleStart, resolveSource } from "./commands/start.ts";
 import { handleCallbackQuery } from "./handlers/callback.ts";
-import { handleLessonVideo, handleReceipt } from "./handlers/course.ts";
+import { handleLessonFile, handleReceipt } from "./handlers/course.ts";
 import { handleTextMessage } from "./handlers/message.ts";
 import { handleGroupPhoto, handleProductsCommand, handleSetGroupCommand } from "./handlers/group.ts";
 import { handleChannelCommand, handleForwardedChannelPost, handleMyChatMember } from "./handlers/channel.ts";
@@ -51,10 +51,10 @@ export function createBot(): Bot<BotContext> {
   // reacts to this update.
   bot.on("my_chat_member", (ctx) => handleMyChatMember(ctx));
 
-  // Before the forward check below: a lesson video may well be forwarded from a
+  // Before the forward check below: a lesson video or PDF may well be forwarded from a
   // private channel, and must not rebind the publishing channel.
   bot.on("message", async (ctx, next) => {
-    if (await handleLessonVideo(ctx, getUser(ctx))) return;
+    if (await handleLessonFile(ctx, getUser(ctx))) return;
     await next();
   });
 

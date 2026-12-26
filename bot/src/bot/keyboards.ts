@@ -34,7 +34,7 @@ export const CV_PDF_URL = `${SITE_ORIGIN}/Saidburxon-Xojasoipov-CV.pdf`;
 export function mainMenuKeyboard(lang: Language, isAdmin = false, courseOpen = false): Keyboard {
   const kb = new Keyboard();
   // Until the owner opens the course only the owner sees the way in.
-  if (courseOpen || isAdmin) kb.text(t(lang, "menuCourse"));
+  if (courseOpen || isAdmin) kb.text(t(lang, "menuCourse")).row();
   kb
     .text(t(lang, "menuCabinet"))
     .row()

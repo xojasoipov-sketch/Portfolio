@@ -122,7 +122,7 @@ async function handleMenuAction(
       const conversation = await getOrCreateActiveConversation(user.id);
       await setConversationIntent(conversation.id, "HIRE");
       await trackEvent(user.id, "project_inquiry");
-      await ctx.reply(t(lang, "aiPrompt"));
+      await ctx.reply(t(lang, "hirePrompt"));
       return;
     }
     case "cv":
