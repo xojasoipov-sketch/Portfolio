@@ -101,6 +101,33 @@ describe("the way in", () => {
   });
 });
 
+describe("promises", () => {
+  const paid = (status: string, answers: number[] = []) => {
+    tables.xbot_course_members = [{ user_id: (guest as any).id, course_id: "bot", telegram_user_id: 50, status, attempt: 1, done: [], answers }];
+  };
+
+  it("neither asks nor sells to somebody whose receipt is being checked", async () => {
+    paid("pending");
+    expect((await start(guest, "kurs")).at(-1)!.text).not.toContain("1/10");
+    paid("pending", [0]);
+    expect((await tap(guest, "crs:q:1:0")).log).toEqual([]);
+  });
+
+  it("puts a returning person back on the list whenever it says a message will come", async () => {
+    paid("none", Array(10).fill(0)); // told once, then the sale closed again
+    expect((await start(guest, "kurs")).at(-1)!.text).toContain("xabar keladi");
+    expect(member().status).toBe("waitpaid");
+  });
+
+  it("keeps one ready free lesson in an open course", async () => {
+    await tap(boss, "adm:crs:free:bot:1:0");
+    expect(tables.xbot_course_lessons![0]!.is_free).toBe(true);
+    tables.xbot_courses![0]!.published = false;
+    await tap(boss, "adm:crs:free:bot:1:0");
+    expect(tables.xbot_course_lessons![0]!.is_free).toBe(false);
+  });
+});
+
 describe("the owner's lessons", () => {
   it("can be added, given a PDF, made free and removed while empty; nobody else can", async () => {
     await tap(guest, "adm:crs:add:bot");

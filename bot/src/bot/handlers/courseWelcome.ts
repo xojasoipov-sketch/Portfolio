@@ -43,6 +43,9 @@ export const QUESTIONS: [question: string, ...options: string[]][] = [
 ];
 const [GOAL, WORK, FOR_WHOM, DEVICE] = [0, 1, 5, 8];
 
+/** Has the course, or has sent the money and waits for the owner: nothing to ask or offer. */
+const PAID = ["approved", "pending"];
+
 function question(at: number): { text: string; kb: InlineKeyboard } {
   const [text, ...options] = QUESTIONS[at]!;
   const kb = new InlineKeyboard();
@@ -54,14 +57,14 @@ export async function showWelcome(ctx: Context, user: UserRow): Promise<boolean>
   const course = await getCourse(COURSE);
   if (!course?.published || ctx.chat?.type !== "private") return false;
   const [lessons, member] = await Promise.all([listLessons(COURSE), getMember(user.id, COURSE)]);
-  if (member?.status === "approved") return false;
+  if (member && PAID.includes(member.status)) return false;
   let at = member?.answers.length ?? 0;
   if (at >= QUESTIONS.length && (await isAdmin(user.telegram_user_id, env.TELEGRAM_ADMIN_IDS))) {
     await saveAnswers(member!, []); // the owner checks this path again and again
     at = 0;
   }
   if (at >= QUESTIONS.length) {
-    await showGift(ctx, course, member!.answers, false);
+    await showGift(ctx, user, course, member!.answers, false);
     return true;
   }
   const free = lessons.filter((l) => l.is_free && hasContent(l)).length;
@@ -87,22 +90,22 @@ export async function answerQuestion(ctx: Context, user: UserRow, at: number, op
   const course = await getCourse(COURSE);
   if (!course?.published) return;
   const member = await ensureMember(user.id, COURSE, user.telegram_user_id);
-  if (member.answers.length !== at) return;
+  if (member.answers.length !== at || PAID.includes(member.status)) return;
   const answers = [...member.answers, option];
   await saveAnswers(member, answers);
   if (answers.length < QUESTIONS.length) {
     const { text, kb } = question(answers.length);
     return show(ctx, text, kb, true);
   }
-  // On the list for the rest of the course, unless it can already be bought.
-  const [card, lessons] = await Promise.all([getCourseCard(), listLessons(COURSE)]);
-  if (!saleOpen(course, card, lessons)) await moveMember(user.id, COURSE, ["none", "waitlist"], "waitpaid");
   await trackEvent(user.id, "course_signup", { course: COURSE });
-  await showGift(ctx, course, answers, true);
+  await showGift(ctx, user, course, answers, true);
 }
 
-async function showGift(ctx: Context, course: Course, answers: number[], edit: boolean): Promise<void> {
+async function showGift(ctx: Context, user: UserRow, course: Course, answers: number[], edit: boolean): Promise<void> {
   const [card, lessons] = await Promise.all([getCourseCard(), listLessons(course.id)]);
+  const onSale = saleOpen(course, card, lessons);
+  // The text below promises a message when the rest opens, so the person is on that list every time it is shown.
+  if (!onSale) await moveMember(user.id, course.id, ["none", "waitlist"], "waitpaid");
   const free = lessons.filter((l) => l.is_free && hasContent(l));
   const lines = [
     "✅ <b>Ro'yxatga yozildingiz</b>",
@@ -113,12 +116,12 @@ async function showGift(ctx: Context, course: Course, answers: number[], edit: b
   if (answers[DEVICE] === 1) lines.push("", "📱 1-darsni telefonda boshlasa bo'ladi, 2-dars uchun kompyuter kerak bo'ladi.");
   lines.push(
     "",
-    saleOpen(course, card, lessons)
+    onSale
       ? `Qolgan ${lessons.length - free.length} ta dars to'liq kursda: ${escapeTelegramHtml(course.price!)}.`
       : `Qolgan ${lessons.length - free.length} ta dars to'liq kursda. U ochilganda shu yerga xabar keladi.`,
   );
   const kb = new InlineKeyboard().webApp("🎁 Darslarni ochish", `${COURSE_APP_URL}#${course.id}`).row();
-  if (saleOpen(course, card, lessons)) kb.text(`🔓 To'liq kurs: ${course.price}`, `crs:buy:${course.id}`).row();
+  if (onSale) kb.text(`🔓 To'liq kurs: ${course.price}`, `crs:buy:${course.id}`).row();
   // Somebody with a business may rather have it made.
   if (answers[GOAL] === 1 || answers[WORK] === 0 || answers[FOR_WHOM] === 1) kb.text("🛠 Menga tayyor qilib bering", "crs:hire");
   await show(ctx, lines.join("\n"), kb, edit);

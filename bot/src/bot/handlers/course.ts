@@ -521,7 +521,7 @@ async function showAdminLesson(ctx: Context, id: string, slot: number, edit: boo
     .row();
   // Only an empty one can go: nobody has opened, finished or bought it.
   if (hasContent(lesson)) kb.text("👀 Darsni ko'rish", `crs:l:${at}`).row();
-  else kb.text("🗑 Bo'sh darsni o'chirish", `adm:crs:del:${at}`).row();
+  else kb.text(lesson.pdf ? "🗑 Darsni PDF bilan o'chirish" : "🗑 Bo'sh darsni o'chirish", `adm:crs:del:${at}`).row();
   await show(
     ctx,
     [
@@ -641,6 +641,12 @@ export async function handleCourseAdminCallback(ctx: Context, parts: string[]): 
   if (route === "add") return ask("crs_add", "Yangi darsning nomini yozing (50 belgigacha):");
   if (route === "nwy") return notifyWaitlist(ctx, a);
   if (route === "free") {
+    const [course, lessons] = await Promise.all([getCourse(a), listLessons(a)]);
+    // The same rule as opening the course: the gift must never be empty.
+    if (c !== "1" && course?.published && !lessons.some((l) => l.slot !== Number(b) && l.is_free && hasContent(l))) {
+      await ctx.answerCallbackQuery({ text: "Ochiq kursda kamida bitta tayyor bepul dars qolishi kerak.", show_alert: true });
+      return;
+    }
     await updateLesson(a, Number(b), { is_free: c === "1" });
     await ctx.answerCallbackQuery({ text: c === "1" ? "Endi bepul" : "Endi to'liq kursda" });
     return showAdminLesson(ctx, a, Number(b), true);
