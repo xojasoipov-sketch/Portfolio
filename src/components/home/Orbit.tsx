@@ -543,6 +543,30 @@ export function Orbit() {
                   ))}
                 </ul>
               )}
+              {open.videos && open.videos.length > 0 && (
+                <section
+                  className="hx-videos"
+                  data-vertical={open.videos[0].vertical || undefined}
+                  aria-label={`${nameOf(open)} videolari`}
+                >
+                  <p className="hx-price-label">Videolar</p>
+                  <ul>
+                    {open.videos.map((v) => (
+                      <li key={v.src}>
+                        <video
+                          src={asset(v.src)}
+                          poster={asset(v.poster)}
+                          controls
+                          playsInline
+                          preload="none"
+                          aria-label={v.title}
+                        />
+                        <span>{v.title}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
               {open.pricing && (
                 <section
                   className="hx-price"

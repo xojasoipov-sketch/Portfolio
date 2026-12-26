@@ -9,8 +9,12 @@ import hisobimPanel from "@/assets/projects/gallery/hisobim-panel.webp";
 import hisobimNarx from "@/assets/projects/gallery/hisobim-narx.webp";
 import primeHero from "@/assets/projects/gallery/prime-hero.webp";
 import primeAgent from "@/assets/projects/gallery/prime-agent.webp";
-import primeTarif from "@/assets/projects/gallery/prime-tarif.webp";
 import sahnaApp from "@/assets/projects/gallery/sahna-app.webp";
+import primeKun from "@/assets/projects/gallery/prime-kun.webp";
+import primeEkotizim from "@/assets/projects/gallery/prime-ekotizim.webp";
+import dliCatalog from "@/assets/projects/gallery/dli-catalog.webp";
+import smmShot from "@/assets/capabilities/smm.webp";
+import dliSmm from "@/assets/projects/gallery/dli-adm-ads-content.webp";
 
 /**
  * Project data — sourced from the actual repositories, not marketing copy.
@@ -40,6 +44,11 @@ export type Project = {
   poster?: boolean;
   /** Real screens of the product (1200×675), shown in the open card. */
   gallery?: { src: string; alt: string }[];
+  /**
+   * The product's own promo videos, as files in public/ (paths go through
+   * asset()). `vertical` marks 9:16 reels.
+   */
+  videos?: { src: string; poster: string; title: string; vertical?: boolean }[];
   /**
    * The product's own prices, copied from its repository (price constants,
    * landing page or plan server defaults). Never invented here.
@@ -96,12 +105,24 @@ export const PROJECTS: Project[] = [
     title: "DLI",
     titleAlt: "SHOP",
     category: "E-Commerce",
-    summary: "To'liq e-commerce platformasi va unga ulangan Telegram do'koni.",
+    summary:
+      "Telegram ichidagi to'liq do'kon: katalog, tayyor looklar, to'lov va AI SMM admin.",
     detail:
-      "Katalog, qidiruv, narx oralig'i va saralash filtrlari; JWT autentifikatsiya, ko'p tilli interfeys va admin dashboard. \"Look\" tizimi tayyor kiyim to'plamlarini bitta mahsulot sifatida ko'rsatadi: katalogda ham, Telegram mini-ilovasida ham.",
-    tech: ["React", "FastAPI", "MongoDB", "Telegram Mini App", "JWT", "i18n"],
+      "Xaridor ilova o'rnatmaydi: botni ochadi va katalog, qidiruv, filtrlar, chegirmalar shu yerda. \"Look\" tizimi butun kiyim to'plamini bitta tugmada savatga qo'shadi. Buyurtma, kargo va to'lov cheki operator botga keladi, Click yoki Payme bilan to'lanadi. Admin panelida AI SMM bor: mahsulot suratidan kartochka yaratadi, Telegram, Instagram va Reels uchun post yozadi, kontent reja va joylash jadvalini tuzadi.",
+    tech: [
+      "Telegram Mini App",
+      "FastAPI",
+      "Supabase",
+      "Gemini AI",
+      "Click / Payme",
+    ],
     bot: "Dli_shinebot",
     shot: dliShot,
+    gallery: [
+      { src: dliCatalog, alt: "Dili Shop: bosh sahifa, katalog va mahsulot" },
+      { src: dliSmm, alt: "Dili Shop: tayyor look, admin panel va AI SMM" },
+      { src: smmShot, alt: "AI SMM: kontent yaratish, strategiya va kalendar" },
+    ],
   },
   {
     id: "hisobim",
@@ -132,6 +153,26 @@ export const PROJECTS: Project[] = [
         alt: "HISOBIM paneli: balans, xarajatlar va qarzlar",
       },
       { src: hisobimNarx, alt: "HISOBIM narxlari" },
+    ],
+    videos: [
+      {
+        src: "videos/hisobim-01-target.mp4",
+        poster: "videos/hisobim-01-target.jpg",
+        title: "Pulingiz izsiz ketadi",
+        vertical: true,
+      },
+      {
+        src: "videos/hisobim-03-qarz.mp4",
+        poster: "videos/hisobim-03-qarz.jpg",
+        title: "Qarz. Lekin kim?",
+        vertical: true,
+      },
+      {
+        src: "videos/hisobim-04-chek.mp4",
+        poster: "videos/hisobim-04-chek.jpg",
+        title: "Chek cho'ntakda qoldi",
+        vertical: true,
+      },
     ],
     pricing: {
       plans: [
@@ -202,30 +243,48 @@ export const PROJECTS: Project[] = [
     site: "https://primeos.uz",
     shot: primeOsShot,
     gallery: [
-      { src: primeHero, alt: "primeos.uz: bosh ekran" },
+      {
+        src: primeKun,
+        alt: "PRIME: ertalabdan kechgacha siz o'rningizda ishlaydi",
+      },
+      {
+        src: primeEkotizim,
+        alt: "PRIME ulanishlari: Telegram, Instagram, YouTube, Google",
+      },
       { src: primeAgent, alt: "PRIME agentlari jamoasi" },
-      { src: primeTarif, alt: "PRIME tariflari" },
+      { src: primeHero, alt: "primeos.uz: bosh ekran" },
+    ],
+    videos: [
+      {
+        src: "videos/prime-os.mp4",
+        poster: "videos/prime-os.jpg",
+        title: "70 soniyada PRIME qanday ishlaydi",
+      },
     ],
     pricing: {
       plans: [
-        { name: "PRIME Starter", price: "$20 / oy", note: "1 ta kompyuter" },
         {
-          name: "PRIME Pro",
-          price: "$100 / oy",
-          note: "2 ta kompyuter va telefon",
+          name: "O'rnatish",
+          price: "$330 bir marta",
+          note: "Biznesingizga borib o'rnatamiz, 3 jarayon va o'qitish",
         },
         {
-          name: "PRIME Ultra",
-          price: "$200 / oy",
-          note: "3 ta kompyuter va telefon",
+          name: "PRIME CORE",
+          price: "$49 / oy",
+          note: "1 kompyuter, 1x quvvat",
         },
         {
-          name: "PRIME Keys",
-          price: "$100 bir marta",
-          note: "O'z API kalitlaringiz bilan, umrbod",
+          name: "PRIME ADVANCED",
+          price: "$199 / oy",
+          note: "2 kompyuter, 5x quvvat",
+        },
+        {
+          name: "PRIME SIGNATURE",
+          price: "$399 / oy",
+          note: "3 kompyuter, 10x quvvat",
         },
       ],
-      note: "So'mda Markaziy bank kursi bo'yicha to'lanadi: Starter taxminan 242 000 so'm.",
+      note: "Imkoniyatlar hamma tarifda bir xil, farq quvvatda. So'mda: CORE 590 000, o'rnatish 4 000 000 so'm.",
     },
   },
   {
